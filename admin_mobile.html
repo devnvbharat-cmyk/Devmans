@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEVMANAS SOFT — Master Admin Mobile App</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  html { height: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  body { margin: 0; min-height: 100%; background: #071326; color: #0f172a; padding-bottom: 60px; overflow-x: clip; overflow-y: visible; -webkit-overflow-scrolling: touch; }
+  button, .btn { touch-action: manipulation; -webkit-tap-highlight-color: rgba(0,0,0,0.12); }
+  .hdr { background: linear-gradient(135deg, #061021, #102a52); color: #fde047; padding: 14px 16px; border-bottom: 2px solid #d4af37; position: sticky; top: 0; z-index: 20; }
+  .hdr h2 { margin: 0; font-size: 16px; }
+  .hdr small { color: #e2e8f0; font-size: 11px; display: block; margin-top: 2px; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1.5px solid #d4af37; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+  .btn { background: #102a52; color: #fde047; border: 1px solid #d4af37; border-radius: 8px; padding: 10px 14px; font-weight: 700; font-size: 13.5px; cursor: pointer; width: 100%; }
+  .btn-gold { background: linear-gradient(135deg, #fef08a, #d4af37); color: #071326; border: none; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; margin-right: 5px; margin-top: 5px; border-radius: 6px; }
+  .btn-red { background: #b91c1c; color: #fff; border: none; }
+  .btn-green { background: #15803d; color: #fff; border: none; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 13.5px; margin-bottom: 9px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: #0b1f3f; color: #fff; border-radius: 10px; padding: 10px; border: 1.5px solid #d4af37; }
+  .kpi b { font-size: 18px; display: block; color: #fde047; }
+  .kpi span { font-size: 11px; color: #cbd5e1; }
+  .row-item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; font-size: 13px; }
+  .row-item:last-child { border-bottom: none; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #e0f2fe; color: #0369a1; }
+  .badge-ok { background: #dcfce7; color: #166534; }
+  .badge-bad { background: #fee2e2; color: #991b1b; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h2>DEVMANAS SOFT — Admin Mobile App</h2>
+  <small>Master Developer Cloud Control • Multi-Client Manager</small>
+</div>
+<div class="wrap">
+  <div id="loginBox" class="card">
+    <h3 style="margin-top:0;color:#0f172a;">Master Admin Login</h3>
+    <input id="inpPwd" type="password" placeholder="Enter Master Admin Password">
+    <button class="btn btn-gold" onclick="doAdminLogin()">Unlock &amp; Sync All Clients</button>
+    <div id="loginMsg" style="color:#dc2626;font-size:12px;margin-top:8px;"></div>
+    <div style="margin-top:10px;border-top:1px dashed #cbd5e1;padding-top:8px;">
+      <button type="button" class="btn btn-sm" style="background:#475569;color:#fff;width:100%;" onclick="toggleCloudCfgBox()">&#9881; Cloud / Bridge URL Settings</button>
+      <div id="cloudCfgBox" class="hidden" style="margin-top:8px;background:#f8fafc;border:1px solid #94a3b8;border-radius:8px;padding:10px;">
+        <div style="font-size:11.5px;font-weight:700;color:#1e3a8a;margin-bottom:6px;">Configure Google Apps Script Bridge &amp; Drive Folder</div>
+        <input id="inpBridgeUrl" placeholder="Apps Script Bridge URL (https://script.google.com/macros/s/.../exec)" style="font-size:12px;">
+        <input id="inpFolderId" placeholder="Google Drive Folder URL or Folder ID" style="font-size:12px;">
+        <button type="button" class="btn btn-sm" style="background:#15803d;color:#fff;width:100%;" onclick="saveCloudCfg()">Save Cloud URLs</button>
+        <div id="cloudCfgMsg" style="font-size:11.5px;font-weight:600;color:#15803d;margin-top:5px;"></div>
+      </div>
+    </div>
+  </div>
+  <div id="appBox" class="hidden">
+    <div id="kpiArea" class="kpi-grid"></div>
+    <div class="card">
+      <input id="searchBox" placeholder="Search Client ID, Company, HWID..." oninput="renderClients()">
+      <select id="swFilter" onchange="renderClients()">
+        <option value="ALL">All Software (6 Verticals)</option>
+        <option value="TRANSPORT">Transport ERP</option>
+        <option value="BILLING">GST Billing &amp; Stock</option>
+        <option value="SCHOOL">School &amp; Exam ERP</option>
+        <option value="CFA">C&amp;F Agency ERP</option>
+        <option value="MEDICAL">Medical Store ERP</option>
+        <option value="ACCOUNTING">Accounting &amp; GST ERP</option>
+      </select>
+      <button class="btn btn-sm btn-gold" onclick="doAdminLogin()">&#8635; Refresh Clients</button>
+    </div>
+    <div id="manageCard" class="card hidden">
+      <h3 style="margin-top:0;">Manage Client: <span id="mcTitle"></span></h3>
+      <input type="hidden" id="mcCid">
+      <label>Company Name</label><input id="mcCo">
+      <label>License Expiry (YYYY-MM-DD)</label><input id="mcExp" type="date">
+      <div style="margin-bottom:8px;">
+        <button class="btn btn-sm" onclick="addMcDays(30)">+30d</button>
+        <button class="btn btn-sm" onclick="addMcDays(180)">+180d</button>
+        <button class="btn btn-sm btn-green" onclick="addMcDays(365)">+1 Yr</button>
+      </div>
+      <label>Access Status</label>
+      <select id="mcBlk"><option value="0">ACTIVE (Allowed)</option><option value="1">BLOCKED BY DEV</option></select>
+      <label>License Mode</label>
+      <select id="mcMode"><option value="MULTI_USER_GDRIVE">Multi-User (Any PC)</option><option value="SINGLE_PC">Single-PC Lock</option></select>
+      <label>Client Mobile Password (blank = unchanged)</label><input id="mcMobPwd" placeholder="New Client Mobile Password">
+      <label>Driver POD Password (blank = unchanged)</label><input id="mcDrvPwd" placeholder="New Driver POD Password">
+      <button class="btn btn-gold" onclick="saveRemoteClient()">Save &amp; Push to Google Drive</button>
+      <button class="btn btn-sm" style="margin-top:8px;" onclick="genClientKey()">Generate Offline License Key</button>
+      <button class="btn btn-sm btn-red" style="margin-top:8px;" onclick="document.getElementById('manageCard').classList.add('hidden')">Close</button>
+      <div id="mcKeyOut" style="margin-top:8px;font-family:monospace;font-size:12px;color:#800000;word-break:break-all;"></div>
+    </div>
+    <div id="dataCard" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <b id="dataTitle">Live Snapshot</b>
+        <button class="btn btn-sm btn-red" style="margin:0;" onclick="document.getElementById('dataCard').classList.add('hidden')">Close</button>
+      </div>
+      <div id="dataBody" style="max-height:360px;overflow-y:auto;font-size:12px;"></div>
+    </div>
+    <div id="clientsList" class="card"></div>
+  </div>
+</div>
+<script>
+const APP_CFG = {"folder_id": "1N3nwf_tjXGLsqMPwf3Ttn0yViC95TQRo", "bridge_url": "https://script.google.com/macros/s/AKfycbyAjZmcqHaP5hqDb50Eb_RS-ya2aO3Zvzxkj6s7ECO23Y5Eq8SdSL89YXCCltn6eqCzYg/exec"};
+
+const _DM_LS_KEY = 'dm_cloud_cfg_' + (APP_CFG.client_id || 'ADMIN') + '_' + (APP_CFG.role_mode || 'APP');
+function _extractFolderIdJs(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const m1 = s.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (m1) return m1[1];
+  const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m2) return m2[1];
+  return s;
+}
+function _loadSavedCloudCfg() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(_DM_LS_KEY) || '{}');
+    if (saved && saved.bridge_url) APP_CFG.bridge_url = String(saved.bridge_url).trim();
+    if (saved && saved.folder_id) APP_CFG.folder_id = _extractFolderIdJs(saved.folder_id);
+  } catch (e) {}
+  const bEl = document.getElementById('inpBridgeUrl');
+  const fEl = document.getElementById('inpFolderId');
+  if (bEl) bEl.value = APP_CFG.bridge_url || '';
+  if (fEl) fEl.value = APP_CFG.folder_id || '';
+  const box = document.getElementById('cloudCfgBox');
+  const msg = document.getElementById('cloudCfgMsg');
+  if ((!APP_CFG.bridge_url || !APP_CFG.folder_id) && box) {
+    box.classList.remove('hidden');
+    if (msg) {
+      msg.style.color = '#b45309';
+      msg.textContent = 'Bridge URL or Drive Folder ID is missing. Paste them above and click Save Cloud URLs.';
+    }
+  }
+}
+function toggleCloudCfgBox() {
+  const box = document.getElementById('cloudCfgBox');
+  if (box) box.classList.toggle('hidden');
+}
+function saveCloudCfg() {
+  const bEl = document.getElementById('inpBridgeUrl');
+  const fEl = document.getElementById('inpFolderId');
+  const msg = document.getElementById('cloudCfgMsg');
+  const bUrl = bEl ? bEl.value.trim() : '';
+  const fId = _extractFolderIdJs(fEl ? fEl.value : '');
+  if (!bUrl || bUrl.indexOf('http') !== 0) {
+    if (msg) { msg.style.color = '#dc2626'; msg.textContent = 'Please enter a valid https:// Apps Script Bridge URL.'; }
+    return;
+  }
+  APP_CFG.bridge_url = bUrl;
+  if (fId) APP_CFG.folder_id = fId;
+  if (fEl && fId) fEl.value = fId;
+  try { localStorage.setItem(_DM_LS_KEY, JSON.stringify({ bridge_url: APP_CFG.bridge_url, folder_id: APP_CFG.folder_id })); } catch (e) {}
+  if (msg) { msg.style.color = '#15803d'; msg.textContent = 'Cloud URLs saved! You can now log in.'; }
+}
+
+_loadSavedCloudCfg();
+let ADMIN_PWD = '', CLIENTS = [];
+
+function escHtml(v) {
+  return String(v === undefined || v === null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+async function callBridge(payload) {
+  if (!APP_CFG.bridge_url) { const _cb = document.getElementById('cloudCfgBox'); if (_cb) _cb.classList.remove('hidden'); throw new Error('Bridge URL not configured — please set it in Cloud / Bridge URL Settings below.'); }
+  const res = await fetch(APP_CFG.bridge_url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ folder_id: APP_CFG.folder_id, admin_password: ADMIN_PWD }, payload))
+  });
+  return await res.json();
+}
+
+async function doAdminLogin() {
+  const msg = document.getElementById('loginMsg');
+  const pwdEl = document.getElementById('inpPwd');
+  if (pwdEl && pwdEl.value.trim()) ADMIN_PWD = pwdEl.value.trim();
+  if (!ADMIN_PWD) { msg.textContent = 'Please enter Master Admin Password.'; return; }
+  msg.textContent = 'Syncing clients...';
+  try {
+    const res = await callBridge({ action: 'admin_list_clients' });
+    if (res.status !== 'ok') { msg.textContent = res.message || 'Login failed'; return; }
+    CLIENTS = res.clients || [];
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('appBox').classList.remove('hidden');
+    renderKPIs();
+    renderClients();
+  } catch (e) {
+    msg.textContent = 'Error: ' + e.message;
+  }
+}
+
+function renderKPIs() {
+  const tot = CLIENTS.length;
+  const blk = CLIENTS.filter(c => c.is_blocked).length;
+  const act = tot - blk;
+  document.getElementById('kpiArea').innerHTML =
+    '<div class="kpi"><b>' + tot + '</b><span>Total Clients</span></div>' +
+    '<div class="kpi"><b>' + act + ' / ' + blk + '</b><span>Active / Blocked</span></div>';
+}
+
+function renderClients() {
+  const q = (document.getElementById('searchBox').value || '').toLowerCase();
+  const sw = document.getElementById('swFilter').value || 'ALL';
+  const list = CLIENTS.filter(c => {
+    const cSw = String(c.software_type || 'TRANSPORT').toUpperCase();
+    if (sw !== 'ALL' && cSw !== sw) return false;
+    return !q || JSON.stringify(c).toLowerCase().includes(q);
+  });
+  const el = document.getElementById('clientsList');
+  if (!list.length) { el.innerHTML = '<div style="text-align:center;color:#64748b;">No clients found</div>'; return; }
+  el.innerHTML = list.map(c => {
+    const idx = CLIENTS.indexOf(c);
+    const stBadge = c.is_blocked ? '<span class="badge badge-bad">BLOCKED</span>' : '<span class="badge badge-ok">ACTIVE</span>';
+    return '<div class="row-item">' +
+      '<div><b>' + escHtml(c.company_name || c.client_id) + '</b> (' + escHtml(c.client_id) + ') ' + stBadge + '</div>' +
+      '<div style="color:#475569;font-size:12px;margin-top:2px;">' + escHtml(c.software_type || 'TRANSPORT') + ' | Exp: ' + escHtml(c.license_expiry_date || '-') + ' | HWID: ' + escHtml(c.bound_hwid || 'MULTI') + '</div>' +
+      '<div><button class="btn btn-sm" onclick="openManage(' + idx + ')">Manage / License</button>' +
+      '<button class="btn btn-sm btn-gold" onclick="viewClientData(' + idx + ')">View Data</button></div>' +
+      '</div>';
+  }).join('');
+}
+
+function openManage(idx) {
+  const c = CLIENTS[idx];
+  if (!c) return;
+  document.getElementById('mcTitle').textContent = c.client_id;
+  document.getElementById('mcCid').value = c.client_id;
+  document.getElementById('mcCo').value = c.company_name || '';
+  document.getElementById('mcExp').value = c.license_expiry_date || '';
+  document.getElementById('mcBlk').value = c.is_blocked ? '1' : '0';
+  document.getElementById('mcMode').value = c.license_mode || 'MULTI_USER_GDRIVE';
+  document.getElementById('mcMobPwd').value = '';
+  document.getElementById('mcDrvPwd').value = '';
+  document.getElementById('mcKeyOut').textContent = '';
+  const card = document.getElementById('manageCard');
+  card.classList.remove('hidden');
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+}
+
+function addMcDays(d) {
+  const dt = new Date();
+  dt.setDate(dt.getDate() + d);
+  document.getElementById('mcExp').value = dt.toISOString().slice(0, 10);
+}
+
+async function saveRemoteClient() {
+  const cid = document.getElementById('mcCid').value;
+  const rc = {
+    client_id: cid,
+    company_name: document.getElementById('mcCo').value.trim(),
+    license_expiry_date: document.getElementById('mcExp').value.trim(),
+    is_blocked: document.getElementById('mcBlk').value === '1',
+    license_mode: document.getElementById('mcMode').value,
+    mobile_password: document.getElementById('mcMobPwd').value.trim(),
+    driver_password: document.getElementById('mcDrvPwd').value.trim()
+  };
+  try {
+    const _cObj = (CLIENTS || []).find(x => String((x && x.client_id) || '').toUpperCase() === String(cid || '').toUpperCase()) || {};
+    const res = await callBridge({ action: 'admin_upload_rc', client_id: cid, client_folder_id: _cObj.client_folder_id || '', rc_obj: rc });
+    if (res.status === 'ok') {
+      alert('Saved & pushed to Google Drive!');
+      document.getElementById('manageCard').classList.add('hidden');
+      doAdminLogin();
+    } else {
+      alert(res.message || 'Save failed');
+    }
+  } catch (e) { alert('Error: ' + e.message); }
+}
+
+async function genClientKey() {
+  const cid = document.getElementById('mcCid').value;
+  const exp = document.getElementById('mcExp').value;
+  const hw = document.getElementById('mcMode').value === 'MULTI_USER_GDRIVE' ? 'ANY' : 'ANY';
+  try {
+    const res = await callBridge({ action: 'admin_generate_license', client_id: cid, expiry_date: exp, target_hwid: hw });
+    document.getElementById('mcKeyOut').textContent = res.license_key ? ('Key: ' + res.license_key) : (res.message || 'Failed');
+  } catch (e) { alert('Error: ' + e.message); }
+}
+
+function viewClientData(idx) {
+  const c = CLIENTS[idx];
+  if (!c) return;
+  const snap = c.snapshot || {};
+  const keys = Object.keys(snap).filter(k => Array.isArray(snap[k]) && snap[k].length > 0);
+  document.getElementById('dataTitle').textContent = (c.company_name || c.client_id) + ' — Snapshot';
+  document.getElementById('dataBody').innerHTML = keys.length
+    ? keys.map(k => '<div style="margin-bottom:8px;"><b>' + escHtml(k) + ' (' + snap[k].length + ')</b><br>' +
+        snap[k].slice(0, 10).map(r => '<div style="border-bottom:1px solid #f1f5f9;padding:3px 0;">' + escHtml(JSON.stringify(r).slice(0, 180)) + '</div>').join('') +
+      '</div>').join('')
+    : '<div style="color:#64748b;">No snapshot records synced yet.</div>';
+  const dc = document.getElementById('dataCard');
+  dc.classList.remove('hidden');
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+}
+</script>
+</body>
+</html>

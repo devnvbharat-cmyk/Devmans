@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAV BHARAT ROADWAYS — Consignor Bilty Portal</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  html { height: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  body { margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 30px; overflow-x: clip; overflow-y: visible; }
+  .hdr { background: linear-gradient(135deg, #061021, #102a52); color: #fde047; padding: 14px 16px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .hdr h2 { margin: 0; font-size: 16px; }
+  .hdr small { color: #e2e8f0; font-size: 11.5px; display: block; margin-top: 2px; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
+  .btn { background: #102a52; color: #fff; border: none; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 14px; cursor: pointer; width: 100%; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; margin-right: 6px; margin-top: 6px; }
+  input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: #fff; border-radius: 10px; padding: 10px; border-left: 4px solid #d4af37; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .kpi b { font-size: 16px; display: block; color: #061021; }
+  .kpi span { font-size: 11px; color: #64748b; }
+  .row-item { border-bottom: 1px solid #f1f5f9; padding: 10px 0; font-size: 13px; }
+  .row-item:last-child { border-bottom: none; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 600; background: #e0f2fe; color: #0369a1; }
+  .badge-ok { background: #dcfce7; color: #166534; }
+  .hidden { display: none; }
+
+  /* Exact Desktop Bilty Copy Styles */
+  .bilty-copy { border: 2px solid #000; padding: 10px 12px; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.35; }
+  .bilty-header { position: relative; }
+  .copy-badge { position: absolute; top: 0; right: 0; padding: 3px 8px; font-size: 10.5px; font-weight: bold; border: 1px solid #000; text-transform: uppercase; }
+  .bilty-top-strip { font-size: 10.5px; margin-bottom: 2px; }
+  .bilty-box { border: 1px solid #444; vertical-align: top; font-size: 12px; }
+  .bilty-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .bilty-table th, .bilty-table td { border: 1px solid #444; padding: 4px 6px; vertical-align: top; }
+  .bilty-chg-label { font-weight: bold; background: #fafafa; }
+  .bilty-chg-val { text-align: right; font-weight: bold; }
+  .bilty-total-row td { background: #fef9c3; font-weight: bold; border-top: 2px solid #000; }
+  .bilty-footer-bar { border-top: 1px solid #444; padding-top: 6px; margin-top: 4px; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 8mm; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    .no-print { display: none !important; }
+    html, body { background: #fff; padding: 0; margin: 0; overflow: visible !important; touch-action: auto !important; }
+    .wrap { max-width: 100%; padding: 0; margin: 0; }
+    .card { box-shadow: none; border: none; padding: 0; margin: 0; }
+  }
+button:active,.btn:active{transform:scale(0.96);opacity:0.84;transition:transform 0.08s ease,opacity 0.08s ease;}#dmWaitOverlay{position:fixed;inset:0;z-index:20000;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:20px;}#dmWaitOverlay.hidden{display:none !important;}.dm-wait-box{background:#ffffff;color:#0f172a;border-radius:14px;padding:20px 26px;min-width:220px;max-width:320px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,0.32);border:2px solid #d4af37;}.dm-spinner{width:38px;height:38px;border:4px solid #e2e8f0;border-top-color:#1e3a8a;border-radius:50%;margin:0 auto 12px auto;animation:dmSpin 0.75s linear infinite;}@keyframes dmSpin{to{transform:rotate(360deg);}}.dm-wait-text{font-size:13.5px;font-weight:700;color:#0f172a;line-height:1.4;}
+</style>
+</head>
+<body>
+<div class="hdr no-print">
+  <h2>NAV BHARAT ROADWAYS</h2>
+  <small>Consignor / Party Bilty &amp; POD Portal • ID: COMP_001</small>
+</div>
+<div class="wrap">
+  <div id="loginBox" class="card no-print">
+    <h3 style="margin-top:0;">Consignor / Party Bilty Login</h3>
+    <input id="inpCid" value='COMP_001' placeholder="Transport Company ID">
+    <input id="inpMobile" type="tel" maxlength="15" placeholder="Registered 10-Digit Mobile Number">
+    <input id="inpPwd" type="password" placeholder="Bilty Portal Password (Set by Transporter)">
+    <button class="btn" onclick="doConsignorLogin()">View My Bilties &amp; POD</button>
+    <div id="loginMsg" style="color:#dc2626;font-size:12px;margin-top:8px;"></div>
+    <div id="cloudCfgBox" class="hidden" style="margin-top:10px;background:#f8fafc;border:2px solid #1e3a8a;border-radius:8px;padding:10px;">
+      <div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+        <span>Developer Cloud Settings (Admin Only)</span>
+        <button type="button" onclick="closeStealthCloudBox()" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-weight:700;cursor:pointer;">X</button>
+      </div>
+      <div id="devMobAuthStep">
+        <input id="inpDevMobPwd" type="password" placeholder="Developer Master Password" style="font-size:12.5px;">
+        <button type="button" class="btn btn-sm" style="background:#1e3a8a;color:#fde047;width:100%;" onclick="unlockStealthCloudBox()">Unlock</button>
+        <div id="devMobAuthMsg" style="font-size:11.5px;font-weight:600;color:#dc2626;margin-top:5px;"></div>
+      </div>
+      <div id="devMobEditStep" class="hidden">
+        <input id="inpBridgeUrl" placeholder="Cloud Sync Endpoint URL" style="font-size:12px;">
+        <input id="inpFolderId" placeholder="Cloud Vault Folder URL or ID" style="font-size:12px;">
+        <button type="button" class="btn btn-sm" style="background:#15803d;color:#fff;width:100%;" onclick="saveCloudCfg()">Save Cloud Settings</button>
+        <div id="cloudCfgMsg" style="font-size:11.5px;font-weight:600;color:#15803d;margin-top:5px;"></div>
+      </div>
+    </div>
+  </div>
+  <div id="appBox" class="hidden">
+    <div id="partyBanner" class="card no-print" style="background:#f8fafc;"></div>
+    <div id="kpiArea" class="kpi-grid no-print"></div>
+    <input id="searchBox" class="no-print" placeholder="Search GR / Bilty No., Consignee, Station, Truck..." oninput="renderBilties()">
+    <div id="biltyList" class="card no-print"></div>
+    <div id="podViewModal" class="card hidden no-print">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+        <b id="podTitle">POD Image</b>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-sm" style="background:#15803d;margin:0;" onclick="printConsignorPod()">Print / Save POD</button>
+          <button type="button" class="btn btn-sm" style="background:#64748b;margin:0;" onclick="document.getElementById('podViewModal').classList.add('hidden')">Close</button>
+        </div>
+      </div>
+      <img id="podImgTag" src="" style="max-width:100%;border-radius:8px;border:1px solid #cbd5e1;" alt="POD">
+    </div>
+    <div id="printSlipArea" class="card hidden"></div>
+  </div>
+</div>
+<div id="dmWaitOverlay" class="hidden no-print"><div class="dm-wait-box"><div class="dm-spinner"></div><div id="dmWaitText" class="dm-wait-text">Please wait...</div></div></div>
+<script>
+const APP_CFG = {"client_id": "COMP_001", "company_name": "NAV BHARAT ROADWAYS", "branch_title": "LUCKNOW", "software_type": "TRANSPORT", "role_mode": "CONSIGNOR", "folder_id": "1N3nwf_tjXGLsqMPwf3Ttn0yViC95TQRo", "bridge_url": "https://script.google.com/macros/s/AKfycbyAjZmcqHaP5hqDb50Eb_RS-ya2aO3Zvzxkj6s7ECO23Y5Eq8SdSL89YXCCltn6eqCzYg/exec", "dev_unlock_hash": "s123:350ac666f61c2bbca5b0533af0b598153075154e5efc06f601e1bc5bbbe05219"};
+
+const _DM_LS_KEY = 'dm_cloud_cfg_' + (APP_CFG.client_id || 'CLIENT') + '_' + (APP_CFG.role_mode || 'APP');
+function _dmSha256Hex(ascii) {
+  function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+  var maxW = Math.pow(2, 32), i, j, res = '', words = [], asciiBitLen = ascii.length * 8;
+  var hash = [], k = [], primeCnt = 0, isComp = {};
+  for (var cand = 2; primeCnt < 64; cand++) {
+    if (!isComp[cand]) {
+      for (i = 0; i < 313; i += cand) isComp[i] = cand;
+      hash[primeCnt] = (Math.pow(cand, 0.5) * maxW) | 0;
+      k[primeCnt++] = (Math.pow(cand, 1 / 3) * maxW) | 0;
+    }
+  }
+  ascii += '';
+  while (ascii.length % 64 - 56) ascii += ' ';
+  for (i = 0; i < ascii.length; i++) {
+    j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = ((asciiBitLen / maxW) | 0);
+  words[words.length] = (asciiBitLen | 0);
+  for (j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16), oldH = hash.slice(0);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+      var t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+        + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+      var t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(t1 + t2) | 0].concat(hash);
+      hash[4] = (hash[4] + t1) | 0;
+      hash.pop();
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldH[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      res += ((b < 16) ? 0 : '') + b.toString(16);
+    }
+  }
+  return res;
+}
+function _extractFolderIdJs(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const m1 = s.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (m1) return m1[1];
+  const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m2) return m2[1];
+  return s;
+}
+function _loadSavedCloudCfg() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(_DM_LS_KEY) || '{}');
+    if (saved && saved.bridge_url) APP_CFG.bridge_url = String(saved.bridge_url).trim();
+    if (saved && saved.folder_id) APP_CFG.folder_id = _extractFolderIdJs(saved.folder_id);
+  } catch (e) {}
+  // Bind hidden 5-tap trigger on top header (Admin only)
+  const hdr = document.querySelector('.hdr');
+  if (hdr) {
+    let taps = 0, tmr = null;
+    hdr.addEventListener('click', function() {
+      taps++;
+      if (tmr) clearTimeout(tmr);
+      if (taps >= 5) {
+        taps = 0;
+        openStealthCloudBox();
+      } else {
+        tmr = setTimeout(function() { taps = 0; }, 2500);
+      }
+    });
+  }
+}
+function openStealthCloudBox() {
+  const box = document.getElementById('cloudCfgBox');
+  const aStep = document.getElementById('devMobAuthStep');
+  const eStep = document.getElementById('devMobEditStep');
+  const pEl = document.getElementById('inpDevMobPwd');
+  const aMsg = document.getElementById('devMobAuthMsg');
+  if (aStep) aStep.classList.remove('hidden');
+  if (eStep) eStep.classList.add('hidden');
+  if (pEl) pEl.value = '';
+  if (aMsg) aMsg.textContent = '';
+  if (box) box.classList.remove('hidden');
+}
+function closeStealthCloudBox() {
+  const box = document.getElementById('cloudCfgBox');
+  if (box) box.classList.add('hidden');
+}
+function unlockStealthCloudBox() {
+  const pEl = document.getElementById('inpDevMobPwd');
+  const aMsg = document.getElementById('devMobAuthMsg');
+  const pwd = pEl ? pEl.value.trim() : '';
+  if (!pwd) { if (aMsg) aMsg.textContent = 'Enter Developer Master Password.'; return; }
+  const hSpec = String(APP_CFG.dev_unlock_hash || '').trim();
+  let ok = false;
+  if (hSpec && hSpec.indexOf(':') !== -1) {
+    const parts = hSpec.split(':');
+    const calc = _dmSha256Hex(unescape(encodeURIComponent(parts[0] + '|' + pwd)));
+    ok = (calc === parts[1]);
+  } else {
+    ok = (pwd === 'DEVMANAS@64');
+  }
+  if (!ok) {
+    if (aMsg) aMsg.textContent = 'Invalid Developer Master Password.';
+    return;
+  }
+  const bEl = document.getElementById('inpBridgeUrl');
+  const fEl = document.getElementById('inpFolderId');
+  if (bEl) bEl.value = APP_CFG.bridge_url || '';
+  if (fEl) fEl.value = APP_CFG.folder_id || '';
+  document.getElementById('devMobAuthStep').classList.add('hidden');
+  document.getElementById('devMobEditStep').classList.remove('hidden');
+}
+function saveCloudCfg() {
+  const bEl = document.getElementById('inpBridgeUrl');
+  const fEl = document.getElementById('inpFolderId');
+  const msg = document.getElementById('cloudCfgMsg');
+  const bUrl = bEl ? bEl.value.trim() : '';
+  const fId = _extractFolderIdJs(fEl ? fEl.value : '');
+  if (!bUrl || bUrl.indexOf('http') !== 0) {
+    if (msg) { msg.style.color = '#dc2626'; msg.textContent = 'Please enter a valid https:// Cloud Endpoint URL.'; }
+    return;
+  }
+  APP_CFG.bridge_url = bUrl;
+  if (fId) APP_CFG.folder_id = fId;
+  if (fEl && fId) fEl.value = fId;
+  try { localStorage.setItem(_DM_LS_KEY, JSON.stringify({ bridge_url: APP_CFG.bridge_url, folder_id: APP_CFG.folder_id })); } catch (e) {}
+  if (msg) { msg.style.color = '#15803d'; msg.textContent = 'Cloud settings saved!'; }
+  setTimeout(closeStealthCloudBox, 700);
+}
+
+_loadSavedCloudCfg();
+let BILTIES = [], TRANSPORT_INFO = {}, PARTY_NAME = '', PARTY_MOBILE = '', PARTY_PWD = '', POD_CACHE = {};
+
+function escHtml(v) {
+  return String(v === undefined || v === null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function formatDateDMY(isoStr) {
+  var s = String(isoStr || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+    var p = s.slice(0, 10).split('-');
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+  return s || '-';
+}
+
+function getActiveDesktopPrintConfig() {
+  var rawPt = TRANSPORT_INFO && TRANSPORT_INFO.print_template_config;
+  if (typeof rawPt === 'string') { try { rawPt = JSON.parse(rawPt); } catch (e) { rawPt = {}; } }
+  if (!rawPt || typeof rawPt !== 'object') rawPt = {};
+  var defaultBlocks = [
+    { id: 'header', style: 'standard' },
+    { id: 'route_bar', style: 'standard' },
+    { id: 'parties_gr', style: 'standard' },
+    { id: 'goods_table', style: 'standard' },
+    { id: 'doc_strip', style: 'standard' },
+    { id: 'footer_sign', style: 'standard' }
+  ];
+  var blocks = (rawPt instanceof Array) ? rawPt : ((rawPt.blocks && rawPt.blocks.length) ? rawPt.blocks : defaultBlocks);
+  return {
+    rawPt: (rawPt instanceof Array) ? {} : rawPt,
+    theme_color: rawPt.theme_color || '#800000',
+    header_align: rawPt.header_align || 'center',
+    title_size: rawPt.title_size || '22px',
+    top_box_split: rawPt.top_box_split || 'parties_left',
+    terms_text: rawPt.terms_text || 'Goods booked at Owner Risk. Subject to local jurisdiction.',
+    blocks: blocks
+  };
+}
+
+async function callBridge(payload) {
+  if (!APP_CFG.bridge_url) throw new Error('Devmanas Cloud connection is not configured yet. Please contact Devmanas Soft support.');
+  const res = await fetch(APP_CFG.bridge_url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ folder_id: APP_CFG.folder_id, client_id: APP_CFG.client_id }, payload))
+  });
+  return await res.json();
+}
+
+async function doConsignorLogin() {
+  const msg = document.getElementById('loginMsg');
+  const cid = document.getElementById('inpCid').value.trim() || APP_CFG.client_id;
+  const mob = document.getElementById('inpMobile').value.replace(/\D/g, '').slice(-10);
+  const pwd = (document.getElementById('inpPwd') ? document.getElementById('inpPwd').value.trim() : '');
+  if (mob.length !== 10) { msg.textContent = 'Please enter a valid 10-digit mobile number.'; return; }
+  if (!pwd) { msg.textContent = 'Please enter the Bilty Portal Password set by your Transporter.'; return; }
+  msg.textContent = 'Connecting...';
+  dmShowWait('Logging in & syncing Bilties...');
+  try {
+    APP_CFG.client_id = cid;
+    const res = await callBridge({ action: 'consignor_login', client_id: cid, mobile: mob, password: pwd });
+    dmHideWait();
+    if (res.status !== 'ok') { msg.textContent = res.message || 'Login failed'; return; }
+    BILTIES = res.bilties || [];
+    TRANSPORT_INFO = res.transport || {};
+    PARTY_NAME = res.consignor_name || 'Party';
+    PARTY_MOBILE = res.consignor_mobile || mob;
+    PARTY_PWD = pwd;
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('appBox').classList.remove('hidden');
+    document.getElementById('partyBanner').innerHTML =
+      '<b>' + escHtml(PARTY_NAME) + '</b> <span class="badge">' + escHtml(PARTY_MOBILE) + '</span>' +
+      '<div style="font-size:12px;color:#475569;margin-top:4px;">' + escHtml(TRANSPORT_INFO.company_name || APP_CFG.company_name) +
+      (TRANSPORT_INFO.company_phone ? (' • Ph: ' + escHtml(TRANSPORT_INFO.company_phone)) : '') + '</div>';
+    renderKPIs();
+    renderBilties();
+  } catch (e) {
+    msg.textContent = 'Error: ' + e.message;
+  }
+}
+
+function renderKPIs() {
+  const total = BILTIES.length;
+  const deliv = BILTIES.filter(b => String(b.tracking_status || '').toLowerCase() === 'delivered' || (b.pod_image && String(b.pod_image).length > 8)).length;
+  document.getElementById('kpiArea').innerHTML =
+    '<div class="kpi"><b>' + total + '</b><span>Total Bilties</span></div>' +
+    '<div class="kpi"><b>' + deliv + '</b><span>Delivered / POD Ready</span></div>';
+}
+
+function renderBilties() {
+  const q = (document.getElementById('searchBox').value || '').toLowerCase();
+  const list = BILTIES.filter(b => !q || JSON.stringify(b).toLowerCase().includes(q)).slice(0, 150);
+  const el = document.getElementById('biltyList');
+  if (!list.length) { el.innerHTML = '<div style="color:#64748b;text-align:center;padding:16px;">No Bilties found</div>'; return; }
+  el.innerHTML = list.map((b, idx) => {
+    const hasPod = Boolean(b.pod_image && String(b.pod_image).trim().length > 8);
+    const stCls = String(b.tracking_status || '').toLowerCase() === 'delivered' ? 'badge badge-ok' : 'badge';
+    const podBtn = hasPod ? '<button class="btn btn-sm" style="background:#0f766e;" onclick="viewPodByIdx(' + idx + ')">View / Print POD</button>' : '';
+    return '<div class="row-item">' +
+      '<div><b>GR #' + escHtml(b.lr_no || '-') + '</b> <span class="' + stCls + '">' + escHtml(b.tracking_status || 'Booked') + '</span>' +
+      (b.portal_role ? ' <span class="badge">' + escHtml(b.portal_role) + ' COPY</span>' : '') + '</div>' +
+      '<div style="color:#334155;font-size:12px;margin-top:3px;">Date: ' + escHtml(b.b_date || '-') + ' | ' + escHtml(b.from_station || '-') + ' &rarr; ' + escHtml(b.to_station || '-') + '</div>' +
+      '<div style="color:#475569;font-size:12px;margin-top:2px;">Consignee: ' + escHtml(b.consignee || '-') + ' | Pkgs: ' + escHtml(b.packages || 0) + ' | Wt: ' + escHtml(b.charge_wt || 0) + ' | Freight: Rs. ' + escHtml(b.total_freight || 0) + ' (' + escHtml(b.pay_mode || '-') + ')</div>' +
+      '<div>' + podBtn + '<button class="btn btn-sm" onclick="printBiltyByIdx(' + idx + ')">Print Bilty (1 Copy)</button></div>' +
+      '</div>';
+  }).join('');
+}
+
+
+function dmShowWait(msg) {
+  var ov = document.getElementById('dmWaitOverlay');
+  var tx = document.getElementById('dmWaitText');
+  if (tx) tx.textContent = msg || 'Please wait...';
+  if (ov) ov.classList.remove('hidden');
+}
+function dmHideWait() {
+  var ov = document.getElementById('dmWaitOverlay');
+  if (ov) ov.classList.add('hidden');
+}
+
+let CURRENT_POD_REC = null;
+let CURRENT_POD_IMG = '';
+
+async function viewPodByIdx(idx) {
+  const q = (document.getElementById('searchBox').value || '').toLowerCase();
+  const list = BILTIES.filter(b => !q || JSON.stringify(b).toLowerCase().includes(q)).slice(0, 150);
+  const b = list[idx];
+  if (!b || !b.pod_image) { alert('POD image not available for this Bilty.'); return; }
+  const raw = String(b.pod_image).trim();
+  const modal = document.getElementById('podViewModal');
+  const img = document.getElementById('podImgTag');
+  CURRENT_POD_REC = b;
+  document.getElementById('podTitle').textContent = 'POD — GR #' + (b.lr_no || '');
+  if (raw.startsWith('data:image/')) {
+    CURRENT_POD_IMG = raw;
+    img.src = raw;
+    modal.classList.remove('hidden');
+    modal.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  if (raw.startsWith('GDRIVE_POD:')) {
+    const fid = raw.slice('GDRIVE_POD:'.length).trim();
+    if (POD_CACHE[fid]) {
+      CURRENT_POD_IMG = POD_CACHE[fid];
+      img.src = POD_CACHE[fid];
+      modal.classList.remove('hidden');
+      modal.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    dmShowWait('Loading POD photo from cloud... Please wait');
+    try {
+      const res = await callBridge({ action: 'get_pod_image', client_id: APP_CFG.client_id, mobile: PARTY_MOBILE, password: PARTY_PWD, file_id: fid });
+      if (res.status === 'ok' && res.pod_image) {
+        POD_CACHE[fid] = res.pod_image;
+        CURRENT_POD_IMG = res.pod_image;
+        img.src = res.pod_image;
+        modal.classList.remove('hidden');
+        modal.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        alert(res.message || 'POD image not available');
+      }
+    } catch (e) {
+      alert('Failed to load POD: ' + e.message);
+    } finally {
+      dmHideWait();
+    }
+  }
+}
+
+function printConsignorPod() {
+  if (!CURRENT_POD_IMG) { alert('POD photo is still loading. Please wait.'); return; }
+  dmShowWait('Preparing POD for Print / PDF...');
+  const b = CURRENT_POD_REC || {};
+  const area = document.getElementById('printSlipArea');
+  const tName = escHtml((TRANSPORT_INFO && TRANSPORT_INFO.company_name) || APP_CFG.company_name || 'Transport');
+  area.innerHTML =
+    '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+      '<b>POD Print Preview — GR #' + escHtml(b.lr_no || '') + '</b>' +
+      '<div>' +
+        '<button type="button" class="btn btn-sm" style="background:#15803d;" onclick="window.print()">Print / Save PDF</button> ' +
+        '<button type="button" class="btn btn-sm" style="background:#64748b;" onclick="closePrintSlip()">Close</button>' +
+      '</div>' +
+    '</div>' +
+    '<div style="border:2px solid #0f172a;padding:12px;border-radius:6px;background:#ffffff;color:#0f172a;">' +
+      '<div style="text-align:center;border-bottom:1.5px solid #0f172a;padding-bottom:6px;margin-bottom:8px;">' +
+        '<div style="font-size:16px;font-weight:900;">' + tName + '</div>' +
+        '<div style="font-size:12px;font-weight:700;color:#334155;">PROOF OF DELIVERY (POD)</div>' +
+      '</div>' +
+      '<div style="font-size:12px;margin-bottom:10px;line-height:1.5;">' +
+        '<b>GR No.:</b> ' + escHtml(b.lr_no || '-') + ' &nbsp;|&nbsp; <b>Date:</b> ' + escHtml(b.b_date || '-') + '<br>' +
+        '<b>Consignor:</b> ' + escHtml(b.consignor || PARTY_NAME || '-') + ' &nbsp;|&nbsp; <b>Consignee:</b> ' + escHtml(b.consignee || '-') + '<br>' +
+        '<b>Route:</b> ' + escHtml(b.from_station || '-') + ' &rarr; ' + escHtml(b.to_station || '-') +
+      '</div>' +
+      '<div style="text-align:center;">' +
+        '<img src="' + CURRENT_POD_IMG + '" style="max-width:100%;max-height:220mm;object-fit:contain;border:1px solid #94a3b8;border-radius:4px;" alt="POD">' +
+      '</div>' +
+    '</div>';
+  area.classList.remove('hidden');
+  setTimeout(function() {
+    dmHideWait();
+    area.scrollIntoView({ behavior: 'smooth' });
+    try { window.print(); } catch (e) {}
+  }, 250);
+}
+
+function closePrintSlip() { document.getElementById('printSlipArea').classList.add('hidden'); }
+function printBiltyByIdx(idx) {
+  const q = (document.getElementById('searchBox').value || '').toLowerCase();
+  const list = BILTIES.filter(b => !q || JSON.stringify(b).toLowerCase().includes(q)).slice(0, 150);
+  const r = list[idx];
+  if (!r) return;
+
+  var pt = getActiveDesktopPrintConfig();
+  var rawPt = pt.rawPt || {};
+  var themeColor = escHtml(pt.theme_color || '#800000');
+  var tName = escHtml(rawPt.custom_title || TRANSPORT_INFO.company_name || APP_CFG.company_name || 'DEMO COMPANY');
+  var tAddr = escHtml(rawPt.custom_address || TRANSPORT_INFO.company_address || '');
+  var tPhone = escHtml(rawPt.custom_phone || TRANSPORT_INFO.company_phone || '');
+  var tGst = (rawPt.show_gstin === false) ? '' : escHtml(TRANSPORT_INFO.company_gstin || '');
+  var branch = escHtml(TRANSPORT_INFO.branch_title || APP_CFG.branch_title || 'Lucknow');
+  var copyName = (String(r.portal_role || '').toUpperCase() === 'CONSIGNEE') ? 'CONSIGNEE COPY' : 'CONSIGNOR COPY';
+
+  var hamali = parseFloat(r.hamali_chg) || 0;
+  var ddChg = parseFloat(r.dd_chg) || 0;
+  var tollTax = parseFloat(r.toll_tax) || 0;
+  var other = parseFloat(r.other_chg) || 0;
+  var totalFr = parseFloat(r.total_freight) || 0;
+  var baseFreight = parseFloat(r.freight_amt);
+  if (isNaN(baseFreight)) baseFreight = Math.max(0, totalFr - hamali - ddChg - tollTax - other);
+
+  var isTBB = String(r.pay_mode || '').toUpperCase().indexOf('TBB') !== -1;
+  var hideTbbAmt = isTBB && !(rawPt.show_tbb_freight === true);
+  var frtCell = hideTbbAmt ? '-' : ('Rs. ' + baseFreight.toFixed(2));
+  var hamaliCell = hideTbbAmt ? '-' : ('Rs. ' + hamali.toFixed(2));
+  var ddCell = hideTbbAmt ? '-' : ('Rs. ' + ddChg.toFixed(2));
+  var tollCell = hideTbbAmt ? '-' : ('Rs. ' + tollTax.toFixed(2));
+  var otherCell = hideTbbAmt ? '-' : ('Rs. ' + other.toFixed(2));
+  var totalCell = hideTbbAmt ? 'TBB' : ('Rs. ' + totalFr.toFixed(2) + '/-');
+  var godownLabel = (rawPt.show_godown === false) ? '' : (r.godown_name ? (' (' + escHtml(r.godown_name) + ')') : '');
+  var bookedBy = escHtml(r.booked_by || 'OFFICE');
+
+  var innerSectionsHtml = '';
+  for (var bi = 0; bi < pt.blocks.length; bi++) {
+    var b = pt.blocks[bi];
+    var bStyle = b.style || (b.visible === false ? 'hide' : 'standard');
+    if (bStyle === 'hide') continue;
+    var isBold = (bStyle === 'bold');
+    var padPx = (bStyle === 'compact') ? '3px 6px' : '5px 8px';
+
+    if (b.id === 'header') {
+      var alignStyle = (pt.header_align === 'left') ? 'text-align:left;' : 'text-align:center;';
+      var titleSz = escHtml(pt.title_size || '22px');
+      innerSectionsHtml +=
+        '<div class="bilty-header" style="' + alignStyle + 'border-bottom:2px solid ' + themeColor + ';padding-bottom:4px;margin-bottom:5px;position:relative;">' +
+          '<span class="copy-badge" style="background:' + themeColor + ';color:#fff;border-color:' + themeColor + ';">' + copyName + '</span>' +
+          '<div class="bilty-top-strip" style="color:' + themeColor + ';font-weight:bold;">' +
+            (tGst ? ('GSTIN: ' + tGst + ' &nbsp;|&nbsp; ') : '') +
+            'LORRY RECEIPT / CONSIGNMENT NOTE &nbsp;|&nbsp; Subject to ' + branch + ' Jurisdiction' +
+          '</div>' +
+          '<h2 style="margin:2px 0;color:' + themeColor + ';font-size:' + titleSz + ';">' + tName + '</h2>' +
+          (rawPt.custom_tagline ? ('<div style="font-size:10.5px;font-weight:bold;color:#333;">' + escHtml(rawPt.custom_tagline) + '</div>') : '') +
+          '<div style="font-size:11.5px;' + (isBold ? 'font-weight:bold;' : '') + '">' + tAddr + (tPhone ? (' &nbsp;|&nbsp; <b>' + tPhone + '</b>') : '') + '</div>' +
+        '</div>';
+    } else if (b.id === 'route_bar' || b.id === 'station_godown') {
+      innerSectionsHtml +=
+        '<div style="background:#f1f5f9;border:1px solid ' + themeColor + ';padding:' + padPx + ';margin-bottom:5px;font-size:12px;">' +
+          '<table style="width:100%;border-collapse:collapse;"><tr>' +
+            '<td style="width:55%;border:none;padding:0;"><b>From Station &amp; Godown:</b> <span style="color:' + themeColor + ';font-weight:bold;">' + escHtml(r.from_station || '-') + godownLabel + '</span></td>' +
+            '<td style="width:45%;border:none;padding:0;text-align:right;"><b>Destination (To):</b> <span style="font-size:13px;font-weight:bold;text-decoration:underline;color:' + themeColor + ';">' + escHtml(r.to_station || '-') + '</span></td>' +
+          '</tr></table>' +
+        '</div>';
+    } else if (b.id === 'parties_gr' || b.id === 'parties') {
+      var partiesCellHtml =
+        '<div style="margin-bottom:3px;"><b>Consignor (Sender):</b> <span style="font-size:12.5px;font-weight:bold;">' + escHtml(r.consignor || '-') + '</span></div>' +
+        '<div style="margin-bottom:3px;"><b>Consignee (Receiver):</b> <span style="font-size:12.5px;font-weight:bold;">' + escHtml(r.consignee || '-') + '</span></div>' +
+        '<div><b>Route:</b> ' + escHtml(r.from_station || '-') + godownLabel + ' &nbsp;&rarr;&nbsp; <b style="text-decoration:underline;">' + escHtml(r.to_station || '-') + '</b></div>';
+      var grBoxHtml =
+        '<div style="margin-bottom:3px;"><b>GR / Bilty No.:</b> <span style="font-size:15px;font-weight:bold;color:' + themeColor + ';">' + escHtml(r.lr_no || '-') + '</span> &nbsp;|&nbsp; <b>Date:</b> <b>' + escHtml(formatDateDMY(r.b_date)) + '</b></div>' +
+        '<div style="margin-bottom:3px;"><b>Truck / Lorry No.:</b> <b>' + escHtml(r.truck_no || '-') + '</b> &nbsp;|&nbsp; <b>Del.:</b> <b>' + escHtml(r.delivery_type || 'DD') + '</b></div>' +
+        '<div><b>Payment Basis:</b> <span style="border:1px solid #000;padding:0 6px;font-weight:bold;background:#fff;">' + escHtml(r.pay_mode || '-') + '</span></div>';
+      if (pt.top_box_split === 'gr_left') {
+        innerSectionsHtml += '<table style="width:100%;border-collapse:collapse;margin-bottom:5px;"><tr><td class="bilty-box" style="width:42%;background:#fafafa;padding:' + padPx + ';">' + grBoxHtml + '</td><td class="bilty-box" style="width:58%;padding:' + padPx + ';">' + partiesCellHtml + '</td></tr></table>';
+      } else if (pt.top_box_split === 'stacked') {
+        innerSectionsHtml += '<div class="bilty-box" style="margin-bottom:4px;background:#fafafa;padding:' + padPx + ';">' + grBoxHtml + '</div><div class="bilty-box" style="margin-bottom:5px;padding:' + padPx + ';">' + partiesCellHtml + '</div>';
+      } else {
+        innerSectionsHtml += '<table style="width:100%;border-collapse:collapse;margin-bottom:5px;"><tr><td class="bilty-box" style="width:58%;padding:' + padPx + ';">' + partiesCellHtml + '</td><td class="bilty-box" style="width:42%;background:#fafafa;padding:' + padPx + ';">' + grBoxHtml + '</td></tr></table>';
+      }
+    } else if (b.id === 'goods_table' || b.id === 'packages') {
+      innerSectionsHtml +=
+        '<table class="bilty-table" style="margin-bottom:5px;">' +
+          '<thead><tr style="background:#f1f5f9;">' +
+            '<th style="width:13%;text-align:center;border-color:' + themeColor + ';">Packages (Nag)</th>' +
+            '<th style="width:33%;border-color:' + themeColor + ';">Description of Goods (Said to Contain)</th>' +
+            '<th style="width:11%;text-align:center;border-color:' + themeColor + ';">Actual Wt</th>' +
+            '<th style="width:11%;text-align:center;border-color:' + themeColor + ';">Charged Wt</th>' +
+            '<th style="width:17%;border-color:' + themeColor + ';">Charges Head</th>' +
+            '<th style="width:15%;text-align:right;border-color:' + themeColor + ';">Amount (Rs.)</th>' +
+          '</tr></thead>' +
+          '<tbody>' +
+            '<tr>' +
+              '<td rowspan="5" style="text-align:center;font-size:14px;"><b>' + escHtml(r.packages || '-') + '</b></td>' +
+              '<td rowspan="5"><div style="font-weight:bold;font-size:12.5px;">' + escHtml(r.item_desc || '-') + '</div>' +
+              (r.godown_name ? ('<div style="margin-top:3px;font-size:10.5px;color:#334155;"><b>Booking Godown:</b> ' + escHtml(r.godown_name) + '</div>') : '') + '</td>' +
+              '<td rowspan="5" style="text-align:center;"><b>' + escHtml(r.actual_wt || 0) + ' Kg</b></td>' +
+              '<td rowspan="5" style="text-align:center;"><b>' + escHtml(r.charge_wt || 0) + ' Kg</b></td>' +
+              '<td class="bilty-chg-label">Freight</td><td class="bilty-chg-val">' + frtCell + '</td>' +
+            '</tr>' +
+            '<tr><td class="bilty-chg-label">Hamali Chg.</td><td class="bilty-chg-val">' + hamaliCell + '</td></tr>' +
+            '<tr><td class="bilty-chg-label">DD Charge</td><td class="bilty-chg-val">' + ddCell + '</td></tr>' +
+            '<tr><td class="bilty-chg-label">Toll Tax</td><td class="bilty-chg-val">' + tollCell + '</td></tr>' +
+            '<tr><td class="bilty-chg-label">Bilty / Other</td><td class="bilty-chg-val">' + otherCell + '</td></tr>' +
+            '<tr class="bilty-total-row">' +
+              '<td colspan="4">Pay Mode: <b>' + escHtml(r.pay_mode || '-') + '</b> &nbsp;|&nbsp; Delivery: <b>' + escHtml(r.delivery_type || 'DD') + '</b></td>' +
+              '<td style="text-align:right;font-size:12.5px;">TOTAL FREIGHT:</td>' +
+              '<td style="text-align:right;font-size:13.5px;color:' + themeColor + ';">' + totalCell + '</td>' +
+            '</tr>' +
+          '</tbody>' +
+        '</table>';
+    } else if (b.id === 'doc_strip' || b.id === 'docs') {
+      if (rawPt.show_doc_strip === false) continue;
+      innerSectionsHtml +=
+        '<div style="border:1px solid #444;padding:3px 8px;margin-bottom:5px;font-size:11px;background:#fafafa;">' +
+          '<b>Invoice No.:</b> ' + escHtml(r.invoice_no || '-') +
+          ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>E-Way Bill No.:</b> ' + escHtml(r.eway_bill || '-') +
+          ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>Challan No.:</b> ' + escHtml(r.challan_no || 'Pending') +
+          ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>Truck No.:</b> ' + escHtml(r.truck_no || '-') +
+        '</div>';
+    } else if (b.id === 'footer_sign' || b.id === 'signatures') {
+      innerSectionsHtml +=
+        '<div class="bilty-footer-bar">' +
+          '<table style="width:100%;border-collapse:collapse;border:none;"><tr>' +
+            '<td style="border:none;padding:0;width:45%;font-size:10.5px;">' + escHtml(pt.terms_text) + ((rawPt.show_booked_by === false) ? '' : ('<br>Booked By: <b>' + bookedBy + '</b>')) + '</td>' +
+            '<td style="border:none;padding:0;width:27%;text-align:center;font-size:11px;vertical-align:bottom;"><b>Receiver Sign &amp; Stamp</b></td>' +
+            '<td style="border:none;padding:0;width:28%;text-align:right;font-size:11px;vertical-align:bottom;"><b>For ' + tName + '</b><br><small>(Authorized Signatory)</small></td>' +
+          '</tr></table>' +
+          '<div style="text-align:right;font-size:9.5px;color:#333;border-top:1px dotted #777;margin-top:3px;padding-top:2px;">develop by Devmanas Soft</div>' +
+        '</div>';
+    }
+  }
+
+  const area = document.getElementById('printSlipArea');
+  area.innerHTML =
+    '<div class="bilty-copy" style="border-color:' + themeColor + ';">' + innerSectionsHtml + '</div>' +
+    '<div class="no-print" style="margin-top:10px;"><button class="btn btn-sm" onclick="window.print()">Print Now</button> <button class="btn btn-sm" style="background:#64748b;" onclick="closePrintSlip()">Close</button></div>';
+  area.classList.remove('hidden');
+  area.scrollIntoView({ behavior: 'smooth' });
+  setTimeout(function() { try { window.print(); } catch (e) {} }, 150);
+}
+</script>
+</body>
+</html>

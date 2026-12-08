@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAV BHARAT ROADWAYS — Transport Client App</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  html { height: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  body { margin: 0; min-height: 100%; background: #f1f5f9; color: #0f172a; padding-bottom: 90px; overflow-x: clip; overflow-y: visible; -webkit-overflow-scrolling: touch; }
+  button, .btn { touch-action: manipulation; -webkit-tap-highlight-color: rgba(0,0,0,0.12); }
+  .hdr { background: linear-gradient(135deg, #061021, #102a52); color: #fde047; padding: 14px 16px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .hdr h2 { margin: 0; font-size: 16px; }
+  .hdr small { color: #e2e8f0; font-size: 11.5px; display: block; margin-top: 2px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; }
+  .btn { background: #102a52; color: #fff; border: none; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 14px; cursor: pointer; width: 100%; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; }
+  input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-bottom: 10px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi { background: #fff; border-radius: 10px; padding: 10px; border-left: 4px solid #d4af37; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .kpi b { font-size: 16px; display: block; color: #061021; }
+  .kpi span { font-size: 11px; color: #64748b; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #cbd5e1; display: flex; z-index: 30; }
+  .nav button { flex: 1; background: none; border: none; padding: 10px 4px; font-size: 11px; font-weight: 600; color: #64748b; cursor: pointer; }
+  .nav button.active { color: #102a52; border-top: 2px solid #102a52; }
+  .row-item { border-bottom: 1px solid #f1f5f9; padding: 8px 0; font-size: 13px; }
+  .row-item:last-child { border-bottom: none; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 600; background: #e0f2fe; color: #0369a1; }
+  .hidden { display: none; }
+button:active,.btn:active{transform:scale(0.96);opacity:0.84;transition:transform 0.08s ease,opacity 0.08s ease;}#dmWaitOverlay{position:fixed;inset:0;z-index:20000;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:20px;}#dmWaitOverlay.hidden{display:none !important;}.dm-wait-box{background:#ffffff;color:#0f172a;border-radius:14px;padding:20px 26px;min-width:220px;max-width:320px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,0.32);border:2px solid #d4af37;}.dm-spinner{width:38px;height:38px;border:4px solid #e2e8f0;border-top-color:#1e3a8a;border-radius:50%;margin:0 auto 12px auto;animation:dmSpin 0.75s linear infinite;}@keyframes dmSpin{to{transform:rotate(360deg);}}.dm-wait-text{font-size:13.5px;font-weight:700;color:#0f172a;line-height:1.4;}
+</style>
+</head>
+<body>
+<div class="hdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+  <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+    <button type="button" id="hdrBackBtn" class="hidden" onclick="dmMobileGoBack()" style="background:rgba(255,255,255,0.18);color:#fde047;border:1px solid rgba(253,224,71,0.6);border-radius:6px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">&#8592; Back</button>
+    <div style="min-width:0;">
+      <h2 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">NAV BHARAT ROADWAYS</h2>
+      <small>Transport Owner &amp; Bilty Mobile App • ID: COMP_001</small>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div id="loginBox" class="card">
+    <h3 style="margin-top:0;">Owner / Client Login</h3>
+    <input id="inpCid" value='COMP_001' placeholder="Company ID">
+    
+    <input id="inpPwd" type="password" placeholder="Mobile App Password">
+    <button class="btn" onclick="doLogin()">Login &amp; Sync Live Data</button>
+    <div id="loginMsg" style="color:#dc2626;font-size:12px;margin-top:8px;"></div>
+    <div id="cloudCfgBox" class="hidden" style="margin-top:10px;background:#f8fafc;border:2px solid #1e3a8a;border-radius:8px;padding:10px;">
+      <div style="font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+        <span>Developer Cloud Settings (Admin Only)</span>
+        <button type="button" onclick="closeStealthCloudBox()" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-weight:700;cursor:pointer;">X</button>
+      </div>
+      <div id="devMobAuthStep">
+        <input id="inpDevMobPwd" type="password" placeholder="Developer Master Password" style="font-size:12.5px;">
+        <button type="button" class="btn btn-sm" style="background:#1e3a8a;color:#fde047;width:100%;" onclick="unlockStealthCloudBox()">Unlock</button>
+        <div id="devMobAuthMsg" style="font-size:11.5px;font-weight:600;color:#dc2626;margin-top:5px;"></div>
+      </div>
+      <div id="devMobEditStep" class="hidden">
+        <input id="inpBridgeUrl" placeholder="Cloud Sync Endpoint URL" style="font-size:12px;">
+        <input id="inpFolderId" placeholder="Cloud Vault Folder URL or ID" style="font-size:12px;">
+        <button type="button" class="btn btn-sm" style="background:#15803d;color:#fff;width:100%;" onclick="saveCloudCfg()">Save Cloud Settings</button>
+        <div id="cloudCfgMsg" style="font-size:11.5px;font-weight:600;color:#15803d;margin-top:5px;"></div>
+      </div>
+    </div>
+  </div>
+  <div id="appBox" class="hidden">
+    <div id="kpiArea" class="kpi-grid"></div>
+    <div style="margin-bottom:10px;display:flex;gap:8px;">
+      <button type="button" class="btn" style="background:#15803d;padding:9px 12px;font-size:13.5px;" onclick="openMobileNewBiltyForm()">+ New Bilty Booking</button>
+    </div>
+    <div id="newBiltyCard" class="card hidden" style="border:2px solid #15803d;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h4 style="margin:0;color:#15803d;">New Bilty Booking (DB Synced)</h4>
+        <button type="button" class="btn btn-sm" style="background:#64748b;" onclick="closeMobileNewBiltyForm()">&#8592; Back</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">GR No. (Auto-Unique)</label>
+          <input id="mbLrNo" readonly style="background:#f0fdf4;font-weight:700;color:#166534;border-color:#86efac;">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Bilty Date *</label>
+          <input id="mbDate" type="date">
+        </div>
+      </div>
+      <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Consignor (From Database) *</label>
+      <select id="mbConsignor" onchange="onMobileBiltyPartyOrStationChange()"></select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">From Station *</label>
+          <select id="mbFromStation" onchange="populateMobileGodowns(); onMobileBiltyPartyOrStationChange();"></select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">To Station *</label>
+          <select id="mbToStation" onchange="onMobileBiltyPartyOrStationChange()"></select>
+        </div>
+      </div>
+      <div id="mbGodownWrap" class="hidden">
+        <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Godown (From Database)</label>
+        <select id="mbGodown"></select>
+      </div>
+      <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Consignee Name *</label>
+      <input id="mbConsignee" list="mbConsigneeList" placeholder="Select or type Consignee...">
+      <datalist id="mbConsigneeList"></datalist>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Item Description</label>
+          <input id="mbItem" list="mbItemList" placeholder="Select or type item..." onchange="onMobileBiltyPartyOrStationChange()">
+          <datalist id="mbItemList"></datalist>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Truck No. (Optional)</label>
+          <input id="mbTruckNo" list="mbTruckList" placeholder="e.g. UP32...">
+          <datalist id="mbTruckList"></datalist>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Packages (Qty)</label>
+          <input id="mbPkgCount" type="number" step="1" min="0" value="1" oninput="calcMobileBiltyFreight()">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Pkg Unit</label>
+          <select id="mbPkgUnit">
+            <option value="Nag">Nag</option><option value="Boxes">Boxes</option><option value="Bags">Bags</option>
+            <option value="Cases">Cases</option><option value="Bundle">Bundle</option><option value="Drum">Drum</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Actual Wt (Kg)</label>
+          <input id="mbActWt" type="number" step="0.1" min="0" value="0" oninput="onMobileActWtInput()">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Charge Wt (Kg)</label>
+          <input id="mbChgWt" type="number" step="0.1" min="0" value="0" oninput="calcMobileBiltyFreight()">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Rate (DB Auto-Pick)</label>
+          <input id="mbRate" type="number" step="0.01" min="0" value="0" oninput="calcMobileBiltyFreight()">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Rate Type</label>
+          <select id="mbRateType" onchange="calcMobileBiltyFreight()">
+            <option value="Per Kg">Per Kg</option><option value="Per Pkg">Per Pkg</option><option value="Fixed">Fixed</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Hamali / Bilty / Other</label>
+          <input id="mbOtherChg" type="number" step="0.01" min="0" value="0" oninput="calcMobileBiltyFreight()">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">DD + Toll Charges</label>
+          <input id="mbDdChg" type="number" step="0.01" min="0" value="0" oninput="calcMobileBiltyFreight()">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Pay Mode</label>
+          <select id="mbPayMode">
+            <option value="To Pay">To Pay</option><option value="Paid">Paid</option><option value="TBB">TBB</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Delivery Type</label>
+          <select id="mbDeliveryType">
+            <option value="DD">DD (Door Delivery)</option><option value="Godown">Godown</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">Invoice No.</label>
+          <input id="mbInvNo" placeholder="Optional">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#1e3a8a;">E-Way Bill No.</label>
+          <input id="mbEway" placeholder="Optional">
+        </div>
+      </div>
+      <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:13px;font-weight:700;color:#1e3a8a;display:flex;justify-content:space-between;">
+        <span>Total Freight:</span>
+        <span id="mbTotalFreightLbl">Rs. 0.00</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="btnSaveMobileBilty" class="btn" style="background:#15803d;font-size:12.5px;" onclick="submitMobileNewBilty(false)">Save Bilty</button>
+        <button type="button" id="btnSavePrintMobileBilty" class="btn" style="background:#1d4ed8;font-size:12.5px;" onclick="submitMobileNewBilty(true)">Save &amp; Print Bilty</button>
+      </div>
+      <div id="mbFormMsg" style="font-size:12px;font-weight:600;margin-top:8px;"></div>
+    </div>
+    <div id="podModal" class="card hidden" style="border:2px solid #1e3a8a;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h4 style="margin:0;color:#1e3a8a;">Update Status &amp; Upload POD</h4>
+        <button type="button" class="btn btn-sm" style="background:#64748b;" onclick="closePodForm()">&#8592; Back</button>
+      </div>
+      <div id="podLrLabel" style="font-weight:700;margin-bottom:8px;color:#0f172a;"></div>
+      <select id="podStatus">
+        <option value="Delivered">Delivered</option>
+        <option value="In Transit">In Transit</option>
+        <option value="Return">Return</option>
+      </select>
+      <input type="file" id="podFile" accept="image/*" capture="environment">
+      <button type="button" id="btnSubmitPod" class="btn" onclick="submitPodUpdate()">Upload POD to Cloud</button>
+      <div id="podUploadMsg" style="font-size:12.5px;font-weight:700;margin-top:8px;"></div>
+      <button type="button" class="btn" style="background:#64748b;margin-top:6px;" onclick="closePodForm()">&#8592; Cancel / Back</button>
+    </div>
+    <input id="searchBox" placeholder="Search records..." oninput="renderActiveTab()">
+    <div id="tabContent" class="card"></div>
+  </div>
+</div>
+<div id="bottomNav" class="nav hidden"></div>
+<div id="dmWaitOverlay" class="hidden no-print"><div class="dm-wait-box"><div class="dm-spinner"></div><div id="dmWaitText" class="dm-wait-text">Please wait...</div></div></div>
+<script>
+const APP_CFG = {"client_id": "COMP_001", "company_name": "NAV BHARAT ROADWAYS", "branch_title": "LUCKNOW", "software_type": "TRANSPORT", "role_mode": "CLIENT", "folder_id": "1N3nwf_tjXGLsqMPwf3Ttn0yViC95TQRo", "bridge_url": "https://script.google.com/macros/s/AKfycbyAjZmcqHaP5hqDb50Eb_RS-ya2aO3Zvzxkj6s7ECO23Y5Eq8SdSL89YXCCltn6eqCzYg/exec", "dev_unlock_hash": "s123:350ac666f61c2bbca5b0533af0b598153075154e5efc06f601e1bc5bbbe05219", "tabs": [{"key": "records", "label": "Bilty / GR", "titleKeys": ["lr_no", "consignor", "consignee"], "subKeys": ["b_date", "to_station", "total_freight", "pay_mode"]}, {"key": "monthly_bills", "label": "Bills", "titleKeys": ["bill_no", "company_name"], "subKeys": ["bill_date", "net_amount", "balance_amount", "pay_status"]}, {"key": "vehicle_challans", "label": "Challans", "titleKeys": ["challan_no", "truck_no"], "subKeys": ["challan_date", "to_station", "lorry_hire", "balance_hire"]}, {"key": "ledger_payments", "label": "Payments", "titleKeys": ["company_name", "pay_mode"], "subKeys": ["pay_date", "amount", "bill_no"]}]};
+
+const _DM_LS_KEY = 'dm_cloud_cfg_' + (APP_CFG.client_id || 'CLIENT') + '_' + (APP_CFG.role_mode || 'APP');
+function _dmSha256Hex(ascii) {
+  function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+  var maxW = Math.pow(2, 32), i, j, res = '', words = [], asciiBitLen = ascii.length * 8;
+  var hash = [], k = [], primeCnt = 0, isComp = {};
+  for (var cand = 2; primeCnt < 64; cand++) {
+    if (!isComp[cand]) {
+      for (i = 0; i < 313; i += cand) isComp[i] = cand;
+      hash[primeCnt] = (Math.pow(cand, 0.5) * maxW) | 0;
+      k[primeCnt++] = (Math.pow(cand, 1 / 3) * maxW) | 0;
+    }
+  }
+  ascii += '';
+  while (ascii.length % 64 - 56) ascii += ' ';
+  for (i = 0; i < ascii.length; i++) {
+    j = ascii.charCodeAt(i);
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = ((asciiBitLen / maxW) | 0);
+  words[words.length] = (asciiBitLen | 0);
+  for (j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16), oldH = hash.slice(0);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+      var t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
+        + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+      var t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(t1 + t2) | 0].concat(hash);
+      hash[4] = (hash[4] + t1) | 0;
+      hash.pop();
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldH[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      res += ((b < 16) ? 0 : '') + b.toString(16);
+    }
+  }
+  return res;
+}
+function _extractFolderIdJs(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const m1 = s.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (m1) return m1[1];
+  const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m2) return m2[1];
+  return s;
+}
+function _loadSavedCloudCfg() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(_DM_LS_KEY) || '{}');
+    if (saved && saved.bridge_url) APP_CFG.bridge_url = String(saved.bridge_url).trim();
+    if (saved && saved.folder_id) APP_CFG.folder_id = _extractFolderIdJs(saved.folder_id);
+  } catch (e) {}
+  // Bind hidden 5-tap trigger on top header (Admin only)
+  const hdr = document.querySelector('.hdr');
+  if (hdr) {
+    let taps = 0, tmr = null;
+    hdr.addEventListener('click', function() {
+      taps++;
+      if (tmr) clearTimeout(tmr);
+      if (taps >= 5) {
+        taps = 0;
+        openStealthCloudBox();
+      } else {
+        tmr = setTimeout(function() { taps = 0; }, 2500);
+      }
+    });
+  }
+}
+function openStealthCloudBox() {
+  const box = document.getElementById('cloudCfgBox');
+  const aStep = document.getElementById('devMobAuthStep');
+  const eStep = document.getElementById('devMobEditStep');
+  const pEl = document.getElementById('inpDevMobPwd');
+  const aMsg = document.getElementById('devMobAuthMsg');
+  if (aStep) aStep.classList.remove('hidden');
+  if (eStep) eStep.classList.add('hidden');
+  if (pEl) pEl.value = '';
+  if (aMsg) aMsg.textContent = '';
+  if (box) box.classList.remove('hidden');
+}
+function closeStealthCloudBox() {
+  const box = document.getElementById('cloudCfgBox');
+  if (box) box.classList.add('hidden');
+}
+function unlockStealthCloudBox() {
+  const pEl = document.getElementById('inpDevMobPwd');
+  const aMsg = document.getElementById('devMobAuthMsg');
+  const pwd = pEl ? pEl.value.trim() : '';
+  if (!pwd) { if (aMsg) aMsg.textContent = 'Enter Developer Master Password.'; return; }
+  const hSpec = String(APP_CFG.dev_unlock_hash || '').trim();
+  let ok = false;
+  if (hSpec && hSpec.indexOf(':') !== -1) {
+    const parts = hSpec.split(':');
+    const calc = _dmSha256Hex(unescape(encodeURIComponent(parts[0] + '|' + pwd)));
+    ok = (calc === parts[1]);
+  } else {
+    ok = (pwd === 'DEVMANAS@64');
+  }
+  if (!ok) {
+    if (aMsg) aMsg.textContent = 'Invalid Developer Master Password.';
+    return;
+  }
+  const bEl = document.getElementById('inpBridgeUrl');
+  const fEl = document.getElementById('inpFolderId');
+  if (bEl) bEl.value = APP_CFG.bridge_url || '';
+  if (fEl) fEl.value = APP_CFG.folder_id || '';
+  document.getElementById('devMobAuthStep').classList.add('hidden');
+  document.getElementById('devMobEditStep').classList.remove('hidden');
+}
+function saveCloudCfg() {
+  const bEl = document.getElementById('inpBridgeUrl');
+  const fEl = document.getElementById('inpFolderId');
+  const msg = document.getElementById('cloudCfgMsg');
+  const bUrl = bEl ? bEl.value.trim() : '';
+  const fId = _extractFolderIdJs(fEl ? fEl.value : '');
+  if (!bUrl || bUrl.indexOf('http') !== 0) {
+    if (msg) { msg.style.color = '#dc2626'; msg.textContent = 'Please enter a valid https:// Cloud Endpoint URL.'; }
+    return;
+  }
+  APP_CFG.bridge_url = bUrl;
+  if (fId) APP_CFG.folder_id = fId;
+  if (fEl && fId) fEl.value = fId;
+  try { localStorage.setItem(_DM_LS_KEY, JSON.stringify({ bridge_url: APP_CFG.bridge_url, folder_id: APP_CFG.folder_id })); } catch (e) {}
+  if (msg) { msg.style.color = '#15803d'; msg.textContent = 'Cloud settings saved!'; }
+  setTimeout(closeStealthCloudBox, 700);
+}
+
+_loadSavedCloudCfg();
+let META = null, RC = null, USER_PWD = '', ACTIVE_TAB = 0, SELECTED_LR = '';
+
+async function callBridge(payload) {
+  if (!APP_CFG.bridge_url) throw new Error('Devmanas Cloud connection is not configured yet. Please contact Devmanas Soft support.');
+  const res = await fetch(APP_CFG.bridge_url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ folder_id: APP_CFG.folder_id, client_id: APP_CFG.client_id }, payload))
+  });
+  return await res.json();
+}
+
+function _dmBuildSearchIndex(metaObj) {
+  if (!metaObj || !metaObj.snapshot) return;
+  Object.keys(metaObj.snapshot).forEach(k => {
+    const arr = metaObj.snapshot[k];
+    if (!Array.isArray(arr)) return;
+    for (let i = 0; i < arr.length; i++) {
+      const r = arr[i];
+      if (r && typeof r === 'object' && !r._dm_q) {
+        r._dm_q = Object.keys(r).filter(fk => fk !== 'pod_image').map(fk => r[fk] == null ? '' : String(r[fk])).join(' ').toLowerCase();
+      }
+    }
+  });
+}
+
+async function doLogin() {
+  const msg = document.getElementById('loginMsg');
+  msg.textContent = 'Connecting...';
+  dmShowWait('Syncing live data... Please wait');
+  try {
+    const pwd = document.getElementById('inpPwd').value.trim();
+    const action = APP_CFG.role_mode === 'DRIVER' ? 'driver_login' : 'client_login';
+    const activeCid = document.getElementById('inpCid').value.trim() || APP_CFG.client_id;
+    APP_CFG.client_id = activeCid;
+    const cacheKey = 'dm_mob_cache_' + activeCid + '_' + (APP_CFG.role_mode || 'CLIENT');
+    let usedCache = false;
+    try {
+      const saved = localStorage.getItem(cacheKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.meta) {
+          META = parsed.meta;
+          RC = parsed.rc || null;
+          USER_PWD = pwd;
+          _dmBuildSearchIndex(META);
+          document.getElementById('loginBox').classList.add('hidden');
+          document.getElementById('appBox').classList.remove('hidden');
+          document.getElementById('bottomNav').classList.remove('hidden');
+          renderNav(); renderKPIs(); renderActiveTab();
+          usedCache = true;
+        }
+      }
+    } catch (ec) {}
+    const pl = { action: action, password: pwd, client_id: activeCid };
+    if (APP_CFG.role_mode === 'DRIVER') pl.driver_phone = document.getElementById('inpPhone').value.trim();
+    const res = await callBridge(pl);
+    if (res.status !== 'ok') {
+      if (usedCache) {
+        document.getElementById('appBox').classList.add('hidden');
+        document.getElementById('bottomNav').classList.add('hidden');
+        document.getElementById('loginBox').classList.remove('hidden');
+      }
+      msg.textContent = res.message || 'Login failed';
+      return;
+    }
+    USER_PWD = pwd;
+    RC = res.rc || null;
+    META = res.meta || { snapshot: { records: res.records || [] }, stats: {} };
+    if (!META.snapshot && res.records) META.snapshot = { records: res.records };
+    _dmBuildSearchIndex(META);
+    try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), meta: META, rc: RC })); } catch (es) {}
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('appBox').classList.remove('hidden');
+    document.getElementById('bottomNav').classList.remove('hidden');
+    renderNav(); renderKPIs(); renderActiveTab();
+  } catch (e) { msg.textContent = 'Error: ' + e.message; }
+}
+
+function _dmSyncHeaderBackBtn() {
+  const b = document.getElementById('hdrBackBtn');
+  if (!b) return;
+  const ovOpen = !!document.getElementById('mobPrintOverlay');
+  const nb = document.getElementById('newBiltyCard');
+  const nbOpen = !!(nb && !nb.classList.contains('hidden'));
+  const pm = document.getElementById('podModal');
+  const pmOpen = !!(pm && !pm.classList.contains('hidden'));
+  const appVis = !!(document.getElementById('appBox') && !document.getElementById('appBox').classList.contains('hidden'));
+  if (appVis && (ovOpen || nbOpen || pmOpen || ACTIVE_TAB > 0)) {
+    b.classList.remove('hidden');
+  } else {
+    b.classList.add('hidden');
+  }
+}
+
+function _dmPushMobileState() {
+  try { window.history.pushState({ dmView: Date.now() }, ''); } catch (e) {}
+}
+
+function dmMobileGoBack() {
+  if (document.getElementById('mobPrintOverlay')) {
+    closeMobPrintOverlay();
+    _dmSyncHeaderBackBtn();
+    return true;
+  }
+  const nb = document.getElementById('newBiltyCard');
+  if (nb && !nb.classList.contains('hidden')) {
+    closeMobileNewBiltyForm();
+    _dmSyncHeaderBackBtn();
+    return true;
+  }
+  const pm = document.getElementById('podModal');
+  if (pm && !pm.classList.contains('hidden')) {
+    closePodForm();
+    _dmSyncHeaderBackBtn();
+    return true;
+  }
+  if (ACTIVE_TAB > 0) {
+    ACTIVE_TAB = 0;
+    renderNav();
+    renderActiveTab();
+    try { window.scrollTo(0, 0); } catch (e) {}
+    return true;
+  }
+  return false;
+}
+
+window.addEventListener('popstate', function() {
+  dmMobileGoBack();
+});
+
+function switchMobileTab(idx) {
+  ACTIVE_TAB = idx;
+  if (idx > 0) _dmPushMobileState();
+  renderNav();
+  renderActiveTab();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+
+function renderNav() {
+  const nav = document.getElementById('bottomNav');
+  nav.innerHTML = APP_CFG.tabs.map((t, i) => '<button type="button" class="' + (i===ACTIVE_TAB?'active':'') + '" onclick="switchMobileTab(' + i + ')">' + t.label + '</button>').join('');
+  _dmSyncHeaderBackBtn();
+}
+
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function renderKPIs() {
+  const st = (META && META.stats) || {};
+  const snap = (META && META.snapshot) || {};
+  const primaryTbl = APP_CFG.tabs[0].key;
+  const cnt = (snap[primaryTbl] || []).length;
+  if (String(APP_CFG.software_type || '').toUpperCase() === 'TRANSPORT') {
+    const recs = snap.records || [];
+    const delivCnt = recs.filter(r => String(r.tracking_status || '').toLowerCase() === 'delivered' || (r.pod_image && String(r.pod_image).length > 8)).length;
+    if (String(APP_CFG.role_mode || '').toUpperCase() === 'DRIVER') {
+      const ci = _dmGetCompletedChallanLrSet();
+      const activeRecs = recs.filter(r => !_dmIsRecordHiddenForDriver(r, ci));
+      const actDeliv = activeRecs.filter(r => String(r.tracking_status || '').toLowerCase() === 'delivered' || _dmHasPodUploaded(r)).length;
+      const pendCnt = Math.max(0, activeRecs.length - actDeliv);
+      const compTrips = Object.keys(ci.chSet).length;
+      document.getElementById('kpiArea').innerHTML =
+        '<div class="kpi"><b>' + activeRecs.length + '</b><span>Active GRs</span></div>' +
+        '<div class="kpi"><b>' + pendCnt + '</b><span>Pending POD</span></div>' +
+        '<div class="kpi"><b>' + compTrips + '</b><span>Completed Trips</span></div>';
+    } else {
+      const billCnt = (snap.monthly_bills || []).length;
+      const chalCnt = (snap.vehicle_challans || []).length;
+      document.getElementById('kpiArea').innerHTML =
+        '<div class="kpi"><b>' + recs.length + '</b><span>Total Bilties</span></div>' +
+        '<div class="kpi"><b>' + delivCnt + '</b><span>Delivered / POD</span></div>' +
+        '<div class="kpi"><b>' + billCnt + '</b><span>Total Bills</span></div>' +
+        '<div class="kpi"><b>' + chalCnt + '</b><span>Active Challans</span></div>';
+    }
+    return;
+  }
+  const totVal = st.total_freight_amount || st.total_billed_amount || st.total_invoice_value || st.total_fee_collected || st.total_voucher_amount || st.total_net_amount || 0;
+  document.getElementById('kpiArea').innerHTML =
+    '<div class="kpi"><b>' + cnt + '</b><span>' + escHtml(APP_CFG.tabs[0].label) + '</span></div>' +
+    '<div class="kpi"><b>' + escHtml(totVal) + '</b><span>Total Value</span></div>';
+}
+
+
+function dmShowWait(msg) {
+  var ov = document.getElementById('dmWaitOverlay');
+  var tx = document.getElementById('dmWaitText');
+  if (tx) tx.textContent = msg || 'Please wait...';
+  if (ov) ov.classList.remove('hidden');
+}
+function dmHideWait() {
+  var ov = document.getElementById('dmWaitOverlay');
+  if (ov) ov.classList.add('hidden');
+}
+
+function _dmCompletedChallansKey() {
+  return 'dm_driver_completed_challans_' + (APP_CFG.client_id || 'CLIENT');
+}
+function _dmTripStateKey() {
+  return 'dm_driver_trip_state_' + (APP_CFG.client_id || 'CLIENT');
+}
+function _dmLoadTripStates() {
+  try {
+    const obj = JSON.parse(localStorage.getItem(_dmTripStateKey()) || '{}');
+    return (obj && typeof obj === 'object') ? obj : {};
+  } catch (e) { return {}; }
+}
+function _dmSaveTripStates(obj) {
+  try { localStorage.setItem(_dmTripStateKey(), JSON.stringify(obj || {})); } catch (e) {}
+}
+function _dmHaversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function _dmCapturePosOnce() {
+  return new Promise(function(resolve) {
+    if (!navigator || !navigator.geolocation) { resolve(null); return; }
+    let done = false;
+    const timer = setTimeout(function() { if (!done) { done = true; resolve(null); } }, 6000);
+    try {
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          if (done) return;
+          done = true; clearTimeout(timer);
+          resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        },
+        function() {
+          if (done) return;
+          done = true; clearTimeout(timer);
+          resolve(null);
+        },
+        { enableHighAccuracy: true, timeout: 5500, maximumAge: 30000 }
+      );
+    } catch (e) {
+      if (!done) { done = true; clearTimeout(timer); resolve(null); }
+    }
+  });
+}
+let _DM_TRIP_WATCH_ID = null;
+let _DM_ACTIVE_TRIP_CH = '';
+function _dmRecordTripPoint(chKey, lat, lng) {
+  if (!chKey || !lat || !lng) return 0;
+  const states = _dmLoadTripStates();
+  const st = states[chKey] || { active: true, km: 0, lastLat: 0, lastLng: 0 };
+  if (st.lastLat && st.lastLng) {
+    const seg = _dmHaversineKm(st.lastLat, st.lastLng, lat, lng);
+    if (seg >= 0.05 && seg <= 150) {
+      st.km = Math.round(((Number(st.km) || 0) + seg) * 10) / 10;
+    }
+  }
+  st.lastLat = lat;
+  st.lastLng = lng;
+  st.updatedAt = new Date().toISOString().slice(0, 19).replace('T', ' ');
+  states[chKey] = st;
+  _dmSaveTripStates(states);
+  return st.km || 0;
+}
+function _dmStartTripWatcher(chKey) {
+  _DM_ACTIVE_TRIP_CH = chKey;
+  if (!navigator || !navigator.geolocation) return;
+  try {
+    if (_DM_TRIP_WATCH_ID !== null) navigator.geolocation.clearWatch(_DM_TRIP_WATCH_ID);
+    _DM_TRIP_WATCH_ID = navigator.geolocation.watchPosition(
+      function(pos) {
+        if (_DM_ACTIVE_TRIP_CH && pos && pos.coords) {
+          _dmRecordTripPoint(_DM_ACTIVE_TRIP_CH, pos.coords.latitude, pos.coords.longitude);
+        }
+      },
+      function() {},
+      { enableHighAccuracy: true, maximumAge: 30000, timeout: 15000 }
+    );
+  } catch (e) {}
+}
+function _dmStopTripWatcher() {
+  _DM_ACTIVE_TRIP_CH = '';
+  try {
+    if (_DM_TRIP_WATCH_ID !== null && navigator && navigator.geolocation) {
+      navigator.geolocation.clearWatch(_DM_TRIP_WATCH_ID);
+    }
+  } catch (e) {}
+  _DM_TRIP_WATCH_ID = null;
+}
+function _dmGetCompletedChallanSet() {
+  const set = {};
+  const cloudStatus = {};
+  const chs = (META && META.snapshot && META.snapshot.vehicle_challans) || [];
+  chs.forEach(ch => {
+    const k = String((ch && ch.challan_no) || '').trim().toUpperCase();
+    const st = String((ch && (ch.trip_status || ch.status)) || '').trim().toLowerCase();
+    if (k && st) cloudStatus[k] = st;
+    if (k && (st === 'completed' || st === 'closed' || st === 'delivered' || st === 'trip completed')) {
+      set[k] = true;
+    }
+  });
+  let localArr = [];
+  let changed = false;
+  try {
+    const arr = JSON.parse(localStorage.getItem(_dmCompletedChallansKey()) || '[]');
+    if (Array.isArray(arr)) {
+      arr.forEach(c => {
+        const k = String(c || '').trim().toUpperCase();
+        if (!k) return;
+        // If Transporter explicitly resumed trip in cloud (trip_status === 'active'), un-hide for Driver!
+        if (cloudStatus[k] === 'active') {
+          changed = true;
+          return;
+        }
+        set[k] = true;
+        localArr.push(k);
+      });
+    }
+  } catch (e) {}
+  if (changed) {
+    try { localStorage.setItem(_dmCompletedChallansKey(), JSON.stringify(localArr)); } catch (e) {}
+  }
+  return set;
+}
+function _dmGetCompletedChallanLrSet() {
+  const chSet = _dmGetCompletedChallanSet();
+  const lrSet = {};
+  const chs = (META && META.snapshot && META.snapshot.vehicle_challans) || [];
+  chs.forEach(ch => {
+    const k = String((ch && ch.challan_no) || '').trim().toUpperCase();
+    if (k && chSet[k]) {
+      let arr = [];
+      try { arr = JSON.parse(ch.lr_list || '[]'); } catch (e) {}
+      if (Array.isArray(arr)) arr.forEach(lr => { const lk = String(lr || '').trim().toUpperCase(); if (lk) lrSet[lk] = true; });
+    }
+  });
+  return { chSet: chSet, lrSet: lrSet };
+}
+function _dmIsRecordHiddenForDriver(r, compInfo) {
+  if (!r) return false;
+  const ci = compInfo || _dmGetCompletedChallanLrSet();
+  const chKey = String(r.challan_no || '').trim().toUpperCase();
+  const lrKey = String(r.lr_no || '').trim().toUpperCase();
+  if (chKey && ci.chSet[chKey]) return true;
+  if (lrKey && ci.lrSet[lrKey]) return true;
+  return false;
+}
+function _dmGetDriverActiveChallans() {
+  const ci = _dmGetCompletedChallanLrSet();
+  const states = _dmLoadTripStates();
+  const chMetaMap = {};
+  const chs = (META && META.snapshot && META.snapshot.vehicle_challans) || [];
+  chs.forEach(c => {
+    const k = String((c && c.challan_no) || '').trim().toUpperCase();
+    if (k) chMetaMap[k] = c;
+  });
+  const recs = ((META && META.snapshot && META.snapshot.records) || []).filter(r => !_dmIsRecordHiddenForDriver(r, ci));
+  const map = {};
+  recs.forEach(r => {
+    const chNo = String(r.challan_no || '').trim();
+    if (!chNo) return;
+    const key = chNo.toUpperCase();
+    if (ci.chSet[key]) return;
+    const cm = chMetaMap[key] || {};
+    const ls = states[key] || {};
+    const started = !!(ls.active || String(cm.trip_status || '').toLowerCase() === 'active');
+    if (!map[key]) map[key] = { challan_no: chNo, truck_no: r.truck_no || cm.truck_no || '', total: 0, delivered: 0, started: started };
+    map[key].total += 1;
+    if (String(r.tracking_status || '').toLowerCase() === 'delivered' || _dmHasPodUploaded(r)) {
+      map[key].delivered += 1;
+    }
+  });
+  return Object.keys(map).map(k => map[k]);
+}
+async function dmStartDriverTrip(challanNo) {
+  const chKey = String(challanNo || '').trim().toUpperCase();
+  if (!chKey) return;
+  dmShowWait('Starting Trip for Challan #' + challanNo + '...');
+  try {
+    const pos = await _dmCapturePosOnce();
+    const states = _dmLoadTripStates();
+    const prev = states[chKey] || {};
+    states[chKey] = {
+      active: true,
+      km: Number(prev.km) || 0,
+      lastLat: pos ? pos.lat : (prev.lastLat || 0),
+      lastLng: pos ? pos.lng : (prev.lastLng || 0),
+      startedAt: new Date().toISOString().slice(0, 19).replace('T', ' ')
+    };
+    _dmSaveTripStates(states);
+    _dmStartTripWatcher(chKey);
+    const chs = (META && META.snapshot && META.snapshot.vehicle_challans) || [];
+    let truckNo = '';
+    for (let i = 0; i < chs.length; i++) {
+      if (String((chs[i] && chs[i].challan_no) || '').trim().toUpperCase() === chKey) {
+        chs[i].trip_status = 'Active';
+        truckNo = chs[i].truck_no || '';
+      }
+    }
+    try {
+      const phEl = document.getElementById('inpPhone');
+      const pwdVal = USER_PWD || (document.getElementById('inpPwd') ? document.getElementById('inpPwd').value.trim() : '');
+      await callBridge({
+        action: 'driver_trip_checkpoint',
+        client_id: APP_CFG.client_id,
+        password: pwdVal,
+        driver_id: phEl ? phEl.value.trim() : '',
+        challan_no: challanNo,
+        truck_no: truckNo,
+        event_type: 'TRIP_START',
+        trip_status: 'Active',
+        lat: pos ? pos.lat : 0,
+        lng: pos ? pos.lng : 0,
+        tracked_km: states[chKey].km || 0
+      });
+    } catch (ce) {}
+    renderKPIs();
+    renderActiveTab();
+  } finally {
+    dmHideWait();
+  }
+}
+async function dmCompleteDriverTrip(challanNo) {
+  const chKey = String(challanNo || '').trim().toUpperCase();
+  if (!chKey) return;
+  if (!confirm('Complete Trip for Challan #' + challanNo + '? All Bilties of this Challan will be hidden from your active list.')) return;
+  dmShowWait('Completing trip for Challan #' + challanNo + '...');
+  try {
+    const pos = await _dmCapturePosOnce();
+    let finalKm = 0;
+    const states = _dmLoadTripStates();
+    if (pos) {
+      finalKm = _dmRecordTripPoint(chKey, pos.lat, pos.lng);
+    } else if (states[chKey]) {
+      finalKm = Number(states[chKey].km) || 0;
+    }
+    if (states[chKey]) {
+      states[chKey].active = false;
+      _dmSaveTripStates(states);
+    }
+    _dmStopTripWatcher();
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem(_dmCompletedChallansKey()) || '[]'); } catch (e) {}
+    if (!Array.isArray(arr)) arr = [];
+    if (arr.indexOf(chKey) === -1) arr.push(chKey);
+    localStorage.setItem(_dmCompletedChallansKey(), JSON.stringify(arr));
+    const chs = (META && META.snapshot && META.snapshot.vehicle_challans) || [];
+    let truckNo = '';
+    for (let i = 0; i < chs.length; i++) {
+      if (String((chs[i] && chs[i].challan_no) || '').trim().toUpperCase() === chKey) {
+        chs[i].trip_status = 'Completed';
+        chs[i].tracked_km = finalKm;
+        truckNo = chs[i].truck_no || '';
+      }
+    }
+    const phEl = document.getElementById('inpPhone');
+    const pwdVal = USER_PWD || (document.getElementById('inpPwd') ? document.getElementById('inpPwd').value.trim() : '');
+    try {
+      await callBridge({
+        action: 'driver_trip_checkpoint',
+        client_id: APP_CFG.client_id,
+        password: pwdVal,
+        driver_id: phEl ? phEl.value.trim() : '',
+        challan_no: challanNo,
+        truck_no: truckNo,
+        event_type: 'TRIP_END',
+        trip_status: 'Completed',
+        lat: pos ? pos.lat : 0,
+        lng: pos ? pos.lng : 0,
+        tracked_km: finalKm
+      });
+    } catch (ce) {}
+    const recs = (META && META.snapshot && META.snapshot.records) || [];
+    const updates = [];
+    for (let i = 0; i < recs.length; i++) {
+      if (String((recs[i] && recs[i].challan_no) || '').trim().toUpperCase() === chKey) {
+        if (String(recs[i].tracking_status || '').toLowerCase() !== 'delivered') {
+          recs[i].tracking_status = 'Delivered';
+          updates.push({ lr_no: recs[i].lr_no, tracking_status: 'Delivered', trip_completed: true });
+        }
+      }
+    }
+    if (updates.length) {
+      try {
+        await callBridge({
+          action: 'driver_update_pod',
+          client_id: APP_CFG.client_id,
+          password: pwdVal,
+          driver_phone: phEl ? phEl.value.trim() : '',
+          updates: updates
+        });
+      } catch (ce) {}
+    }
+    renderKPIs();
+    renderActiveTab();
+  } finally {
+    dmHideWait();
+  }
+}
+async function dmResumeDriverTrip(challanNo) {
+  const chKey = String(challanNo || '').trim().toUpperCase();
+  if (!chKey) return;
+  if (!confirm('Resume Trip for Challan #' + challanNo + '? Bilties of this Challan will become visible to the Driver again.')) return;
+  dmShowWait('Resuming trip for Challan #' + challanNo + '...');
+  try {
+    const pwdVal = USER_PWD || (document.getElementById('inpPwd') ? document.getElementById('inpPwd').value.trim() : '');
+    const res = await callBridge({
+      action: 'driver_trip_checkpoint',
+      client_id: APP_CFG.client_id,
+      password: pwdVal,
+      challan_no: challanNo,
+      event_type: 'TRIP_RESUME',
+      trip_status: 'Active'
+    });
+    if (res && res.status === 'ok') {
+      const chs = (META && META.snapshot && META.snapshot.vehicle_challans) || [];
+      for (let i = 0; i < chs.length; i++) {
+        if (String((chs[i] && chs[i].challan_no) || '').trim().toUpperCase() === chKey) {
+          chs[i].trip_status = 'Active';
+        }
+      }
+      renderKPIs();
+      renderActiveTab();
+      alert('Trip resumed for Challan #' + challanNo + '. Driver can see these Bilties again.');
+    } else {
+      alert((res && res.message) || 'Could not resume trip.');
+    }
+  } catch (e) {
+    alert('Error resuming trip: ' + e.message);
+  } finally {
+    dmHideWait();
+  }
+}
+function _dmHasPodUploaded(r) {
+  if (!r) return false;
+  const img = String(r.pod_image || '').trim();
+  const fid = String(r.pod_file_id || '').trim();
+  const ts = String(r.pod_uploaded_at || '').trim();
+  return (img.length > 10 && img.toLowerCase() !== 'none' && img.toLowerCase() !== 'null') || !!fid || !!ts;
+}
+
+function openPodForm(lrNo) {
+  SELECTED_LR = lrNo;
+  document.getElementById('podLrLabel').textContent = 'LR / Bilty No: ' + lrNo;
+  const fInp = document.getElementById('podFile');
+  if (fInp) fInp.value = '';
+  const msgEl = document.getElementById('podUploadMsg');
+  if (msgEl) msgEl.textContent = '';
+  const pm = document.getElementById('podModal');
+  if (pm) {
+    pm.classList.remove('hidden');
+    _dmPushMobileState();
+    _dmSyncHeaderBackBtn();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+}
+
+function closePodForm() {
+  const pm = document.getElementById('podModal');
+  if (pm) pm.classList.add('hidden');
+  _dmSyncHeaderBackBtn();
+}
+
+function compressImg(file) {
+  return new Promise((resolve) => {
+    if (!file) { resolve(''); return; }
+    const reader = new FileReader();
+    reader.onerror = () => resolve('');
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => resolve('');
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        const maxW = 900, scale = Math.min(1, maxW / (img.width || 900));
+        c.width = img.width * scale; c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitPodUpdate() {
+  const btn = document.getElementById('btnSubmitPod');
+  const msgEl = document.getElementById('podUploadMsg');
+  if (btn && btn.disabled) return;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Uploading... Please wait';
+    btn.style.background = '#d97706';
+  }
+  if (msgEl) {
+    msgEl.style.color = '#1d4ed8';
+    msgEl.textContent = 'Uploading POD to cloud... Please wait.';
+  }
+  dmShowWait('Uploading POD photo to cloud... Please wait');
+  try {
+    const f = document.getElementById('podFile').files[0];
+    const dataUri = await compressImg(f);
+    const st = document.getElementById('podStatus').value;
+    const nowTs = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    const upd = { lr_no: SELECTED_LR, tracking_status: st };
+    if (dataUri) { upd.pod_image = dataUri; upd.pod_uploaded_at = nowTs; }
+    const phEl = document.getElementById('inpPhone');
+    const pwdVal = USER_PWD || (document.getElementById('inpPwd') ? document.getElementById('inpPwd').value.trim() : '');
+    const res = await callBridge({
+      action: 'driver_update_pod',
+      client_id: APP_CFG.client_id,
+      password: pwdVal,
+      driver_phone: phEl ? phEl.value.trim() : '',
+      updates: [upd]
+    });
+    if (res.status === 'ok') {
+      const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      const recs = (META && META.snapshot && META.snapshot.records) || [];
+      for (let i = 0; i < recs.length; i++) {
+        if (String((recs[i] && recs[i].lr_no) || '').trim().toUpperCase() === String(SELECTED_LR || '').trim().toUpperCase()) {
+          recs[i].tracking_status = st;
+          if (dataUri) {
+            recs[i].pod_image = dataUri;
+            recs[i].pod_uploaded_at = nowStr;
+          }
+          break;
+        }
+      }
+      if (msgEl) {
+        msgEl.style.color = '#15803d';
+        msgEl.textContent = 'POD Uploaded Successfully!';
+      }
+      renderKPIs();
+      renderActiveTab();
+      setTimeout(function() {
+        closePodForm();
+        doLogin();
+      }, 700);
+    } else {
+      if (msgEl) {
+        msgEl.style.color = '#dc2626';
+        msgEl.textContent = res.message || 'Upload failed. Please try again.';
+      }
+    }
+  } catch (e) {
+    if (msgEl) {
+      msgEl.style.color = '#dc2626';
+      msgEl.textContent = 'POD Upload Error: ' + e.message;
+    }
+  } finally {
+    dmHideWait();
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Upload POD to Cloud';
+      btn.style.background = '';
+    }
+  }
+}
+
+function renderActiveTab() {
+  const t = APP_CFG.tabs[ACTIVE_TAB];
+  const q = (document.getElementById('searchBox').value || '').toLowerCase();
+  const isDriver = (String(APP_CFG.role_mode || '').toUpperCase() === 'DRIVER');
+  const compInfo = isDriver ? _dmGetCompletedChallanLrSet() : null;
+  let baseList = (META && META.snapshot && META.snapshot[t.key]) || [];
+  if (isDriver && t.key === 'records') {
+    baseList = baseList.filter(r => !_dmIsRecordHiddenForDriver(r, compInfo));
+  }
+  const rows = baseList.filter(r => !q || (r._dm_q || '').includes(q)).slice(0, 80);
+  const el = document.getElementById('tabContent');
+  let tripBannerHtml = '';
+  if (isDriver && t.key === 'records') {
+    const activeChs = _dmGetDriverActiveChallans();
+    if (activeChs.length) {
+      tripBannerHtml = activeChs.map(ch => {
+        const safeCh = escHtml(String(ch.challan_no || '').replace(/['"]/g, ''));
+        const actBtn = ch.started
+          ? '<span class="badge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;margin-right:6px;">Trip Active</span><button type="button" class="btn btn-sm" style="background:#15803d;margin:0;white-space:nowrap;" onclick="dmCompleteDriverTrip(\'' + safeCh + '\')">&#10004; Complete Trip</button>'
+          : '<button type="button" class="btn btn-sm" style="background:#1d4ed8;margin:0;margin-right:6px;white-space:nowrap;" onclick="dmStartDriverTrip(\'' + safeCh + '\')">&#9654; Start Trip</button><button type="button" class="btn btn-sm" style="background:#15803d;margin:0;white-space:nowrap;" onclick="dmCompleteDriverTrip(\'' + safeCh + '\')">&#10004; Complete Trip</button>';
+        return '<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<div style="font-size:12.5px;color:#0f172a;"><b>Challan #' + escHtml(ch.challan_no) + '</b>' + (ch.truck_no ? (' (' + escHtml(ch.truck_no) + ')') : '') + '<br><span style="color:#475569;font-size:11.5px;">' + ch.delivered + ' / ' + ch.total + ' Bilties Delivered</span></div>' +
+          '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">' + actBtn + '</div>' +
+        '</div>';
+      }).join('');
+    }
+  }
+  if (!rows.length) {
+    el.innerHTML = tripBannerHtml + '<div style="color:#64748b;text-align:center;padding:16px;">' + (isDriver ? 'No pending trip Bilties. All assigned trips completed!' : 'No records found') + '</div>';
+    return;
+  }
+  const isTransport = (String(APP_CFG.software_type || '').toUpperCase() === 'TRANSPORT');
+  el.innerHTML = tripBannerHtml + rows.map(r => {
+    const title = t.titleKeys.map(k => r[k]).filter(Boolean).join(' • ') || 'Record';
+    const sub = t.subKeys.map(k => (r[k] !== undefined && r[k] !== null && r[k] !== '') ? (k + ': ' + r[k]) : '').filter(Boolean).join(' | ');
+    const safeLr = escHtml(String(r.lr_no || '').replace(/['"\\]/g, ''));
+    const safeCh = escHtml(String(r.challan_no || '').replace(/['"\\]/g, ''));
+    const safeBill = escHtml(String(r.bill_no || '').replace(/['"\\]/g, ''));
+    let podStatusBadge = '';
+    const hasPod = _dmHasPodUploaded(r);
+    if (isTransport && t.key === 'records' && r.lr_no) {
+      if (hasPod) {
+        const tsTxt = r.pod_uploaded_at ? (' (' + escHtml(String(r.pod_uploaded_at).slice(0, 16)) + ')') : '';
+        podStatusBadge = ' <span class="badge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">&#10004; POD Uploaded' + tsTxt + '</span>';
+      } else {
+        podStatusBadge = ' <span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">&#9203; POD Pending</span>';
+      }
+    }
+    const podBtn = ((APP_CFG.role_mode === 'DRIVER' || (isTransport && APP_CFG.role_mode === 'CLIENT' && t.key === 'records')) && r.lr_no)
+      ? '<button type="button" class="btn btn-sm" style="margin-top:6px;margin-right:6px;background:' + (hasPod ? '#15803d' : '#102a52') + ';" onclick="openPodForm(\'' + safeLr + '\')">' + (hasPod ? 'Re-Upload POD' : 'Upload POD') + '</button>'
+      : '';
+    const viewPodBtn = (isTransport && t.key === 'records' && r.lr_no && hasPod)
+      ? '<button type="button" class="btn btn-sm" style="margin-top:6px;margin-right:6px;background:#7c3aed;" onclick="viewMobilePodByLR(\'' + safeLr + '\')">View / Print POD</button>'
+      : '';
+    const printBtn = (isTransport && APP_CFG.role_mode === 'CLIENT' && t.key === 'records' && r.lr_no)
+      ? '<button type="button" class="btn btn-sm" style="margin-top:6px;margin-right:6px;background:#1d4ed8;" onclick="printMobileBiltyByLR(\'' + safeLr + '\')">View / Print Bilty</button>'
+      : '';
+        let challanExtraBadge = '';
+    let resumeTripBtn = '';
+    if (isTransport && APP_CFG.role_mode === 'CLIENT' && t.key === 'vehicle_challans' && r.challan_no) {
+      const tKm = Number(r.tracked_km || 0);
+      if (tKm > 0) {
+        challanExtraBadge += ' <span class="badge" style="background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;">' + tKm.toFixed(1) + ' KM</span>';
+      }
+      const cSt = String(r.trip_status || '').trim();
+      if (cSt) {
+        const isComp = (cSt.toLowerCase() === 'completed' || cSt.toLowerCase() === 'closed');
+        challanExtraBadge += ' <span class="badge" style="background:' + (isComp ? '#dcfce7;color:#166534;border:1px solid #86efac;' : '#fef3c7;color:#92400e;border:1px solid #fcd34d;') + '">Trip ' + escHtml(cSt) + '</span>';
+        if (isComp) {
+          resumeTripBtn = '<button type="button" class="btn btn-sm" style="margin-top:6px;margin-right:6px;background:#d97706;" onclick="dmResumeDriverTrip(\'' + safeCh + '\')">&#8635; Resume Trip</button>';
+        }
+      }
+    }
+    const challanBtn = (isTransport && APP_CFG.role_mode === 'CLIENT' && t.key === 'vehicle_challans' && r.challan_no)
+      ? '<button type="button" class="btn btn-sm" style="margin-top:6px;margin-right:6px;background:#1d4ed8;" onclick="printMobileChallanByNo(\'' + safeCh + '\')">View / Print Challan</button>' + resumeTripBtn
+      : '';
+    const billBtn = (isTransport && APP_CFG.role_mode === 'CLIENT' && t.key === 'monthly_bills' && r.bill_no)
+      ? '<button type="button" class="btn btn-sm" style="margin-top:6px;margin-right:6px;background:#15803d;" onclick="printMobileBillByNo(\'' + safeBill + '\')">View / Print Bill</button>'
+      : '';
+    return '<div class="row-item"><div><b>' + escHtml(title) + '</b>' + (r.tracking_status ? ' <span class="badge">' + escHtml(r.tracking_status) + '</span>' : '') + podStatusBadge + challanExtraBadge + '</div><div style="color:#475569;font-size:12px;margin-top:2px;">' + escHtml(sub) + '</div><div>' + podBtn + viewPodBtn + printBtn + challanBtn + billBtn + '</div></div>';
+  }).join('');
+}
+
+let MOBILE_BILTY_REQ_ID = '';
+let MOBILE_ACTIVE_MIN_WT = 0;
+
+function computeNextLocalGrNo() {
+  const recs = (META && META.snapshot && META.snapshot.records) || [];
+  let maxNum = 0;
+  for (let i = 0; i < recs.length; i++) {
+    const lr = String((recs[i] && recs[i].lr_no) || '').trim();
+    const m = lr.match(/(\d+)$/);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (!isNaN(n) && n > maxNum) maxNum = n;
+    }
+  }
+  return String(maxNum > 0 ? (maxNum + 1) : 1001);
+}
+
+function populateMobileGodowns() {
+  const wrap = document.getElementById('mbGodownWrap');
+  const sel = document.getElementById('mbGodown');
+  const fromStn = (document.getElementById('mbFromStation') && document.getElementById('mbFromStation').value || '').trim().toUpperCase();
+  if (!wrap || !sel) return;
+  const gds = (META && META.snapshot && META.snapshot.godowns) || [];
+  const matched = gds.filter(g => !fromStn || String(g.station_name || '').trim().toUpperCase() === fromStn);
+  if (!matched.length) {
+    wrap.classList.add('hidden');
+    sel.innerHTML = '<option value="">Main</option>';
+    return;
+  }
+  wrap.classList.remove('hidden');
+  sel.innerHTML = matched.map(g => '<option value="' + escHtml(g.godown_name || '') + '" data-gid="' + escHtml(g.id || 0) + '">' + escHtml(g.godown_name || '') + '</option>').join('');
+}
+
+function openMobileNewBiltyForm() {
+  const card = document.getElementById('newBiltyCard');
+  if (!card) return;
+  const snap = (META && META.snapshot) || {};
+  const settings = snap.settings || {};
+  const recs = snap.records || [];
+  MOBILE_BILTY_REQ_ID = 'MB_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+  MOBILE_ACTIVE_MIN_WT = 0;
+
+  document.getElementById('mbLrNo').value = computeNextLocalGrNo();
+  document.getElementById('mbDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('mbFormMsg').textContent = '';
+
+  const consSet = new Set();
+  (snap.companies || []).forEach(c => { if (c && c.name) consSet.add(String(c.name).trim()); });
+  recs.forEach(r => { if (r && r.consignor) consSet.add(String(r.consignor).trim()); });
+  const consList = Array.from(consSet).filter(Boolean).sort();
+  document.getElementById('mbConsignor').innerHTML = '<option value="">-- Select Consignor --</option>' +
+    consList.map(n => '<option value="' + escHtml(n) + '">' + escHtml(n) + '</option>').join('');
+
+  const stnSet = new Set();
+  (snap.stations || []).forEach(s => { if (s && s.station_name) stnSet.add(String(s.station_name).trim()); });
+  recs.forEach(r => {
+    if (r && r.from_station) stnSet.add(String(r.from_station).trim());
+    if (r && r.to_station) stnSet.add(String(r.to_station).trim());
+  });
+  const defFrom = String(settings.default_from_station || settings.branch_title || '').trim();
+  if (defFrom) stnSet.add(defFrom);
+  const stnList = Array.from(stnSet).filter(Boolean).sort();
+  const stnOpts = '<option value="">-- Select Station --</option>' +
+    stnList.map(s => '<option value="' + escHtml(s) + '">' + escHtml(s) + '</option>').join('');
+  document.getElementById('mbFromStation').innerHTML = stnOpts;
+  document.getElementById('mbToStation').innerHTML = stnOpts;
+  if (defFrom) document.getElementById('mbFromStation').value = defFrom;
+  populateMobileGodowns();
+
+  const cgeeSet = new Set(), itemSet = new Set(), trkSet = new Set();
+  recs.forEach(r => {
+    if (r && r.consignee) cgeeSet.add(String(r.consignee).trim());
+    if (r && r.item_desc) itemSet.add(String(r.item_desc).trim());
+    if (r && r.truck_no) trkSet.add(String(r.truck_no).trim());
+  });
+  document.getElementById('mbConsigneeList').innerHTML = Array.from(cgeeSet).sort().map(v => '<option value="' + escHtml(v) + '">').join('');
+  document.getElementById('mbItemList').innerHTML = Array.from(itemSet).sort().map(v => '<option value="' + escHtml(v) + '">').join('');
+  document.getElementById('mbTruckList').innerHTML = Array.from(trkSet).sort().map(v => '<option value="' + escHtml(v) + '">').join('');
+
+  document.getElementById('mbConsignee').value = '';
+  document.getElementById('mbItem').value = '';
+  document.getElementById('mbTruckNo').value = '';
+  document.getElementById('mbPkgCount').value = '1';
+  document.getElementById('mbActWt').value = '0';
+  document.getElementById('mbChgWt').value = '0';
+  document.getElementById('mbRate').value = '0';
+  document.getElementById('mbOtherChg').value = '0';
+  document.getElementById('mbDdChg').value = '0';
+  document.getElementById('mbInvNo').value = '';
+  document.getElementById('mbEway').value = '';
+  calcMobileBiltyFreight();
+
+  card.classList.remove('hidden');
+  _dmPushMobileState();
+  _dmSyncHeaderBackBtn();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+}
+
+function closeMobileNewBiltyForm() {
+  const card = document.getElementById('newBiltyCard');
+  if (card) card.classList.add('hidden');
+  _dmSyncHeaderBackBtn();
+}
+
+function onMobileBiltyPartyOrStationChange() {
+  const snap = (META && META.snapshot) || {};
+  const rates = snap.party_rates || [];
+  const cons = (document.getElementById('mbConsignor').value || '').trim().toUpperCase();
+  const fromS = (document.getElementById('mbFromStation').value || '').trim().toUpperCase();
+  const toS = (document.getElementById('mbToStation').value || '').trim().toUpperCase();
+  const itm = (document.getElementById('mbItem').value || '').trim().toUpperCase();
+  if (!cons || !toS || !rates.length) return;
+  let match = rates.find(rt =>
+    String(rt.company_name || '').trim().toUpperCase() === cons &&
+    String(rt.to_station || '').trim().toUpperCase() === toS &&
+    (!fromS || !rt.from_station || String(rt.from_station || '').trim().toUpperCase() === fromS) &&
+    (itm && String(rt.item_desc || '').trim().toUpperCase() === itm)
+  );
+  if (!match) {
+    match = rates.find(rt =>
+      String(rt.company_name || '').trim().toUpperCase() === cons &&
+      String(rt.to_station || '').trim().toUpperCase() === toS &&
+      (!fromS || !rt.from_station || String(rt.from_station || '').trim().toUpperCase() === fromS)
+    );
+  }
+  if (match) {
+    MOBILE_ACTIVE_MIN_WT = parseFloat(match.min_wt) || 0;
+    if (parseFloat(match.fixed_rate) > 0) {
+      document.getElementById('mbRateType').value = 'Fixed';
+      document.getElementById('mbRate').value = parseFloat(match.fixed_rate);
+    } else if (parseFloat(match.article_rate) > 0) {
+      document.getElementById('mbRateType').value = 'Per Pkg';
+      document.getElementById('mbRate').value = parseFloat(match.article_rate);
+    } else if (parseFloat(match.wt_rate) > 0) {
+      document.getElementById('mbRateType').value = 'Per Kg';
+      document.getElementById('mbRate').value = parseFloat(match.wt_rate);
+    }
+    const pkgCnt = parseFloat(document.getElementById('mbPkgCount').value) || 0;
+    const biltyChg = parseFloat(match.bilty_chg) || 0;
+    const hamali = (parseFloat(match.hamali_per_pkg) || 0) * pkgCnt;
+    document.getElementById('mbOtherChg').value = (biltyChg + hamali).toFixed(2);
+    document.getElementById('mbDdChg').value = ((parseFloat(match.dd_chg) || 0) + (parseFloat(match.toll_tax) || 0)).toFixed(2);
+    onMobileActWtInput();
+  }
+}
+
+function onMobileActWtInput() {
+  const act = parseFloat(document.getElementById('mbActWt').value) || 0;
+  const chg = (MOBILE_ACTIVE_MIN_WT > 0 && act > 0 && act < MOBILE_ACTIVE_MIN_WT) ? MOBILE_ACTIVE_MIN_WT : act;
+  document.getElementById('mbChgWt').value = chg;
+  calcMobileBiltyFreight();
+}
+
+function calcMobileBiltyFreight() {
+  const pkg = parseFloat(document.getElementById('mbPkgCount').value) || 0;
+  const chgWt = parseFloat(document.getElementById('mbChgWt').value) || 0;
+  const rate = parseFloat(document.getElementById('mbRate').value) || 0;
+  const rType = document.getElementById('mbRateType').value || 'Per Kg';
+  const other = parseFloat(document.getElementById('mbOtherChg').value) || 0;
+  const dd = parseFloat(document.getElementById('mbDdChg').value) || 0;
+  let base = 0;
+  if (rType === 'Fixed') base = rate;
+  else if (rType === 'Per Pkg') base = pkg * rate;
+  else base = chgWt * rate;
+  const tot = base + other + dd;
+  const lbl = document.getElementById('mbTotalFreightLbl');
+  if (lbl) lbl.textContent = 'Rs. ' + tot.toFixed(2);
+  return tot;
+}
+
+function _mobFormatDateDMY(isoStr) {
+  if (!isoStr) return '';
+  const s = String(isoStr).trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[3] + '/' + m[2] + '/' + m[1];
+  return s;
+}
+
+function _mobNumberToWordsSimple(val) {
+  const m = String(val == null ? '' : val).match(/\d+/);
+  if (!m) return String(val || '');
+  let n = parseInt(m[0], 10);
+  if (isNaN(n)) return String(val || '');
+  if (n === 0) return 'Zero';
+  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  function below1000(num) {
+    let out = '';
+    if (num >= 100) { out += ones[Math.floor(num / 100)] + ' Hundred '; num %= 100; }
+    if (num >= 20) { out += tens[Math.floor(num / 10)] + ' '; num %= 10; }
+    if (num > 0) out += ones[num] + ' ';
+    return out.trim();
+  }
+  let res = '';
+  if (n >= 100000) { res += below1000(Math.floor(n / 100000)) + ' Lakh '; n %= 100000; }
+  if (n >= 1000) { res += below1000(Math.floor(n / 1000)) + ' Thousand '; n %= 1000; }
+  if (n > 0) res += below1000(n);
+  return res.trim();
+}
+
+function _mobGetBiltyBaseFreight(r) {
+  if (!r) return 0;
+  const hamali = parseFloat(r.hamali_chg) || 0;
+  const ddChg = parseFloat(r.dd_chg) || 0;
+  const tollTax = parseFloat(r.toll_tax) || 0;
+  const otherChg = parseFloat(r.other_chg) || 0;
+  const extra = hamali + ddChg + tollTax + otherChg;
+  const tot = parseFloat(r.total_freight) || 0;
+  const diff = tot - extra;
+  if (diff >= 0) return diff;
+  const cwt = parseFloat(r.charge_wt) || 0;
+  const pkgs = parseFloat(r.pkg_count) || parseFloat(r.packages) || 0;
+  const rate = parseFloat(r.rate) || 0;
+  const rType = String(r.rate_type || 'Per Kg');
+  if (rType === 'Per Article' || rType === 'Per Pkg') return pkgs * rate;
+  if (rType === 'Fixed') return rate;
+  return cwt * rate;
+}
+
+function _mobGetActivePrintTemplateConfig(settings) {
+  const raw = (settings && settings.print_template_config) || (RC && RC.print_template_config) || (META && META.print_template_config) || '';
+  let parsed = null;
+  if (raw && typeof raw === 'string') {
+    try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+  } else if (raw && typeof raw === 'object') {
+    parsed = raw;
+  }
+  const defaultBlocks = [
+    { id: 'header', style: 'standard' },
+    { id: 'route_bar', style: 'standard' },
+    { id: 'parties_gr', style: 'standard' },
+    { id: 'goods_table', style: 'standard' },
+    { id: 'doc_strip', style: 'standard' },
+    { id: 'footer_sign', style: 'standard' }
+  ];
+  if (!parsed || typeof parsed !== 'object') {
+    return {
+      rawPt: {},
+      page_mode: 'two_copy',
+      theme_color: '#800000',
+      header_align: 'center',
+      title_size: '22px',
+      top_box_split: 'parties_left',
+      terms_text: 'Goods booked at Owner Risk. Subject to local jurisdiction.',
+      blocks: defaultBlocks
+    };
+  }
+  if (Array.isArray(parsed)) {
+    return {
+      rawPt: {},
+      page_mode: 'two_copy',
+      theme_color: '#800000',
+      header_align: 'center',
+      title_size: '22px',
+      top_box_split: 'parties_left',
+      terms_text: 'Goods booked at Owner Risk. Subject to local jurisdiction.',
+      blocks: parsed.length ? parsed : defaultBlocks
+    };
+  }
+  return {
+    rawPt: parsed,
+    page_mode: parsed.page_mode || 'two_copy',
+    theme_color: parsed.theme_color || '#800000',
+    header_align: parsed.header_align || 'center',
+    title_size: parsed.title_size || '22px',
+    top_box_split: parsed.top_box_split || 'parties_left',
+    terms_text: parsed.terms_text || 'Goods booked at Owner Risk. Subject to local jurisdiction.',
+    blocks: (parsed.blocks && parsed.blocks.length) ? parsed.blocks : defaultBlocks
+  };
+}
+
+function _mobBuildDesktopCopyHTML(r, copyName, settings, pt) {
+  const rawPt = (pt && pt.rawPt) || {};
+  const themeColor = escHtml(pt.theme_color || '#0a192f');
+  const tName = escHtml((rawPt && rawPt.custom_title) ? rawPt.custom_title : (settings.transport_name || APP_CFG.company_name || 'DEMO COMPANY'));
+  const tAddr = escHtml((rawPt && rawPt.custom_address) ? rawPt.custom_address : (settings.company_address || 'T.P. Nagar, Lucknow | Fleet Owners & Transport Contractors'));
+  const tPhone = escHtml((rawPt && rawPt.custom_phone) ? rawPt.custom_phone : (settings.company_phone || 'Ph.: 201496'));
+  const tGst = (rawPt && rawPt.show_gstin === false) ? '' : escHtml(settings.company_gstin || '');
+  const branchTitle = escHtml(settings.branch_title || 'Lucknow');
+  const baseFreight = _mobGetBiltyBaseFreight(r);
+  const hamali = parseFloat(r.hamali_chg) || 0;
+  const ddChg = parseFloat(r.dd_chg) || 0;
+  const tollTax = parseFloat(r.toll_tax) || 0;
+  const other = parseFloat(r.other_chg) || 0;
+  const bookedBy = escHtml(r.booked_by || settings.login_user || 'MOBILE_APP');
+  const isTBB = String(r.pay_mode || '').toUpperCase().indexOf('TBB') !== -1;
+  const hideTbbAmt = isTBB && !(rawPt && rawPt.show_tbb_freight === true);
+
+  const frtCell = hideTbbAmt ? '-' : ('Rs. ' + baseFreight.toFixed(2));
+  const hamaliCell = hideTbbAmt ? '-' : ('Rs. ' + hamali.toFixed(2));
+  const ddCell = hideTbbAmt ? '-' : ('Rs. ' + ddChg.toFixed(2));
+  const tollCell = hideTbbAmt ? '-' : ('Rs. ' + tollTax.toFixed(2));
+  const otherCell = hideTbbAmt ? '-' : ('Rs. ' + other.toFixed(2));
+  const totalCell = hideTbbAmt ? 'TBB' : ('Rs. ' + Number(r.total_freight || 0).toFixed(2) + '/-');
+
+  const godownLabel = (rawPt && rawPt.show_godown === false) ? '' : (r.godown_name ? (' (' + escHtml(r.godown_name) + ')') : '');
+  const devMob = String((settings && settings.developer_mobile) || (RC && RC.developer_mobile) || '').trim();
+  const devCredit = 'Developed by Devmanas Soft' + (devMob ? (' | Mob: ' + escHtml(devMob)) : '');
+
+  const isPreprint = (rawPt && rawPt.print_paper_mode === 'PREPRINT_DATA_ONLY');
+  const offTop = parseFloat((rawPt && rawPt.preprint_top_offset_mm) || 0) || 0;
+  const offLeft = parseFloat((rawPt && rawPt.preprint_left_offset_mm) || 0) || 0;
+  const fontDelta = parseInt((rawPt && rawPt.preprint_font_delta_px) || 0, 10) || 0;
+
+  if (isPreprint && rawPt && rawPt.preprint_use_custom_coords && rawPt.preprint_fields) {
+    const pf = rawPt.preprint_fields;
+    const sheetW = parseFloat(rawPt.preprint_sheet_w_mm || 196) || 196;
+    const sheetH = parseFloat(rawPt.preprint_sheet_h_mm || (rawPt.paper_size === 'FULL_A4' ? 270 : 135)) || 135;
+    const fieldVals = {
+      lr_no: String(r.lr_no || ''),
+      b_date: String(r.b_date || ''),
+      from_station: String(r.from_station || ''),
+      to_station: String(r.to_station || ''),
+      delivery_at: String(r.delivery_at || ''),
+      consignor: String(r.consignor || ''),
+      consignee: String(r.consignee || ''),
+      packages: String(r.packages || ''),
+      item_desc: String((r.pkg_type ? (r.pkg_type + ' ') : '') + (r.item_desc || '')),
+      pkg_words: _mobNumberToWordsSimple(r.packages),
+      private_marka: String(r.private_marka || ''),
+      actual_wt: r.actual_wt ? (String(r.actual_wt) + ' Kgs.') : '',
+      charge_wt: r.charge_wt ? (String(r.charge_wt) + ' Kgs.') : '',
+      freight_amt: hideTbbAmt ? '' : (baseFreight > 0 ? baseFreight.toFixed(0) : ''),
+      gr_chg: hideTbbAmt ? '' : (other > 0 ? other.toFixed(0) : ''),
+      toll_tax: hideTbbAmt ? '' : (tollTax > 0 ? tollTax.toFixed(0) : ''),
+      total_freight: hideTbbAmt ? '' : (Number(r.total_freight || 0) > 0 ? Number(r.total_freight || 0).toFixed(0) : ''),
+      pay_mode_badge: String(r.pay_mode || 'T.B.B.')
+    };
+    let absHtml = '<div style="position:relative;width:' + sheetW + 'mm;height:' + sheetH + 'mm;background:transparent;border:none;margin:0 auto;overflow:hidden;">';
+    for (const fk in pf) {
+      if (!Object.prototype.hasOwnProperty.call(pf, fk)) continue;
+      const fc = pf[fk];
+      if (!fc || fc.show === false) continue;
+      const fVal = fieldVals[fk] || '';
+      if (!fVal) continue;
+      const fx = (parseFloat(fc.x) || 0) + offLeft;
+      const fy = (parseFloat(fc.y) || 0) + offTop;
+      const ffs = Math.max(8, Math.min(30, (parseInt(fc.fs, 10) || 13) + fontDelta));
+      absHtml += '<div style="position:absolute;left:' + fx.toFixed(1) + 'mm;top:' + fy.toFixed(1) + 'mm;font-size:' + ffs + 'px;font-weight:900;color:#000000;font-family:Consolas,monospace;white-space:nowrap;line-height:1.15;">' + escHtml(fVal) + '</div>';
+    }
+    absHtml += '</div>';
+    return '<div class="bilty-half-slot" style="border:none;background:transparent;height:148mm;min-height:148mm;max-height:148mm;box-sizing:border-box;page-break-inside:avoid;">' + absHtml + '</div>';
+  }
+
+  const blocks = pt.blocks || [];
+  let innerSectionsHtml = '';
+  for (let idx = 0; idx < blocks.length; idx++) {
+    const b = blocks[idx];
+    const bStyle = b.style || (b.visible === false ? 'hide' : 'standard');
+    if (bStyle === 'hide') continue;
+    const isBold = (bStyle === 'bold');
+    const isCompact = (bStyle === 'compact');
+    const padPx = isCompact ? '3px 6px' : '5px 8px';
+
+    if (b.id === 'header') {
+      const alignStyle = (pt.header_align === 'left') ? 'text-align:left;' : 'text-align:center;';
+      const titleSz = escHtml(pt.title_size || '22px');
+      innerSectionsHtml +=
+        '<div class="bilty-header" style="' + alignStyle + 'border-bottom:2px solid ' + themeColor + ';padding-bottom:4px;margin-bottom:5px;position:relative;">' +
+          '<span class="copy-badge" style="background:' + themeColor + ';color:#fff;border-color:' + themeColor + ';">' + escHtml(copyName) + '</span>' +
+          '<div class="bilty-top-strip" style="color:' + themeColor + ';font-weight:bold;">' +
+            (tGst ? ('GSTIN: ' + tGst + ' &nbsp;|&nbsp; ') : '') +
+            'LORRY RECEIPT / CONSIGNMENT NOTE &nbsp;|&nbsp; Subject to ' + branchTitle + ' Jurisdiction' +
+          '</div>' +
+          '<h2 style="margin:2px 0;color:' + themeColor + ';font-size:' + titleSz + ';">' + tName + '</h2>' +
+          ((rawPt && rawPt.custom_tagline) ? ('<div style="font-size:10.5px;font-weight:bold;color:#333;">' + escHtml(rawPt.custom_tagline) + '</div>') : '') +
+          '<div style="font-size:11.5px;' + (isBold ? 'font-weight:bold;' : '') + '">' + tAddr + ' &nbsp;|&nbsp; <b>' + tPhone + '</b></div>' +
+        '</div>';
+    } else if (b.id === 'route_bar' || b.id === 'station_godown') {
+      innerSectionsHtml +=
+        '<div style="background:#f1f5f9;border:1px solid ' + themeColor + ';padding:' + padPx + ';margin-bottom:5px;font-size:12px;">' +
+          '<table style="width:100%;border-collapse:collapse;"><tr>' +
+            '<td style="width:55%;border:none;padding:0;"><b>From Station &amp; Godown:</b> <span style="color:' + themeColor + ';font-weight:bold;">' + escHtml(r.from_station || '-') + godownLabel + '</span></td>' +
+            '<td style="width:45%;border:none;padding:0;text-align:right;"><b>Destination (To):</b> <span style="font-size:13px;font-weight:bold;text-decoration:underline;color:' + themeColor + ';">' + escHtml(r.to_station || '-') + '</span></td>' +
+          '</tr></table>' +
+        '</div>';
+    } else if (b.id === 'parties_gr' || b.id === 'parties') {
+      const partiesCellHtml =
+        '<div style="margin-bottom:3px;"><b>Consignor (Sender):</b> <span style="font-size:12.5px;font-weight:bold;">' + escHtml(r.consignor || '-') + '</span></div>' +
+        '<div style="margin-bottom:3px;"><b>Consignee (Receiver):</b> <span style="font-size:12.5px;font-weight:bold;">' + escHtml(r.consignee || '-') + '</span></div>' +
+        '<div><b>Route:</b> ' + escHtml(r.from_station || '-') + godownLabel + ' &nbsp;&rarr;&nbsp; <b style="text-decoration:underline;">' + escHtml(r.to_station || '-') + '</b></div>';
+      const grBoxHtml =
+        '<div style="margin-bottom:3px;"><b>GR / Bilty No.:</b> <span style="font-size:15px;font-weight:bold;color:' + themeColor + ';">' + escHtml(r.lr_no || '-') + '</span> &nbsp;|&nbsp; <b>Date:</b> <b>' + escHtml(_mobFormatDateDMY(r.b_date)) + '</b></div>' +
+        '<div style="margin-bottom:3px;"><b>Truck / Lorry No.:</b> <b>' + escHtml(r.truck_no || '-') + '</b> &nbsp;|&nbsp; <b>Del.:</b> <b>' + escHtml(r.delivery_type || 'DD') + '</b></div>' +
+        '<div><b>Payment Basis:</b> <span style="border:1px solid #000;padding:0 6px;font-weight:bold;background:#fff;">' + escHtml(r.pay_mode || '-') + '</span></div>';
+
+      if (pt.top_box_split === 'gr_left') {
+        innerSectionsHtml +=
+          '<table style="width:100%;border-collapse:collapse;margin-bottom:5px;"><tr>' +
+            '<td class="bilty-box" style="width:42%;background:#fafafa;padding:' + padPx + ';">' + grBoxHtml + '</td>' +
+            '<td class="bilty-box" style="width:58%;padding:' + padPx + ';">' + partiesCellHtml + '</td>' +
+          '</tr></table>';
+      } else if (pt.top_box_split === 'stacked') {
+        innerSectionsHtml +=
+          '<div class="bilty-box" style="margin-bottom:4px;background:#fafafa;padding:' + padPx + ';">' + grBoxHtml + '</div>' +
+          '<div class="bilty-box" style="margin-bottom:5px;padding:' + padPx + ';">' + partiesCellHtml + '</div>';
+      } else {
+        innerSectionsHtml +=
+          '<table style="width:100%;border-collapse:collapse;margin-bottom:5px;"><tr>' +
+            '<td class="bilty-box" style="width:58%;padding:' + padPx + ';">' + partiesCellHtml + '</td>' +
+            '<td class="bilty-box" style="width:42%;background:#fafafa;padding:' + padPx + ';">' + grBoxHtml + '</td>' +
+          '</tr></table>';
+      }
+    } else if (b.id === 'goods_table' || b.id === 'packages') {
+      innerSectionsHtml +=
+        '<table class="bilty-table" style="margin-bottom:5px;">' +
+          '<thead>' +
+            '<tr style="background:#f1f5f9;">' +
+              '<th style="width:13%;text-align:center;border-color:' + themeColor + ';">Packages (Nag)</th>' +
+              '<th style="width:33%;border-color:' + themeColor + ';">Description of Goods (Said to Contain)</th>' +
+              '<th style="width:11%;text-align:center;border-color:' + themeColor + ';">Actual Wt</th>' +
+              '<th style="width:11%;text-align:center;border-color:' + themeColor + ';">Charged Wt</th>' +
+              '<th style="width:17%;border-color:' + themeColor + ';">Charges Head</th>' +
+              '<th style="width:15%;text-align:right;border-color:' + themeColor + ';">Amount (Rs.)</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' +
+            '<tr>' +
+              '<td rowspan="5" class="bilty-goods-cell" style="text-align:center;font-size:14px;"><b>' + escHtml(r.packages || '-') + '</b></td>' +
+              '<td rowspan="5" class="bilty-goods-cell">' +
+                '<div style="font-weight:bold;font-size:12.5px;">' + escHtml(r.item_desc || '-') + '</div>' +
+                (r.godown_name ? ('<div style="margin-top:3px;font-size:10.5px;color:#334155;"><b>Booking Godown:</b> ' + escHtml(r.godown_name) + '</div>') : '') +
+              '</td>' +
+              '<td rowspan="5" class="bilty-goods-cell" style="text-align:center;"><b>' + escHtml(r.actual_wt || 0) + ' Kg</b></td>' +
+              '<td rowspan="5" class="bilty-goods-cell" style="text-align:center;"><b>' + escHtml(r.charge_wt || 0) + ' Kg</b></td>' +
+              '<td class="bilty-chg-label">Freight</td>' +
+              '<td class="bilty-chg-val">' + frtCell + '</td>' +
+            '</tr>' +
+            '<tr><td class="bilty-chg-label">Hamali Chg.</td><td class="bilty-chg-val">' + hamaliCell + '</td></tr>' +
+            '<tr><td class="bilty-chg-label">DD Charge</td><td class="bilty-chg-val">' + ddCell + '</td></tr>' +
+            '<tr><td class="bilty-chg-label">Toll Tax</td><td class="bilty-chg-val">' + tollCell + '</td></tr>' +
+            '<tr><td class="bilty-chg-label">Bilty / Other</td><td class="bilty-chg-val">' + otherCell + '</td></tr>' +
+            '<tr class="bilty-total-row">' +
+              '<td colspan="4">Pay Mode: <b>' + escHtml(r.pay_mode || '-') + '</b> &nbsp;|&nbsp; Delivery: <b>' + escHtml(r.delivery_type || 'DD') + '</b></td>' +
+              '<td style="text-align:right;font-size:12.5px;">TOTAL FREIGHT:</td>' +
+              '<td style="text-align:right;font-size:13.5px;color:' + themeColor + ';">' + totalCell + '</td>' +
+            '</tr>' +
+          '</tbody>' +
+        '</table>';
+    } else if (b.id === 'doc_strip' || b.id === 'docs') {
+      if (rawPt && rawPt.show_doc_strip === false) continue;
+      innerSectionsHtml +=
+        '<div style="border:1px solid #444;padding:3px 8px;margin-bottom:5px;font-size:11px;background:#fafafa;">' +
+          '<b>Invoice No.:</b> ' + escHtml(r.invoice_no || '-') +
+          ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>E-Way Bill No.:</b> ' + escHtml(r.eway_bill || '-') +
+          ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>Challan No.:</b> ' + escHtml(r.challan_no || 'Pending') +
+          ' &nbsp;&nbsp;|&nbsp;&nbsp; <b>Truck No.:</b> ' + escHtml(r.truck_no || '-') +
+        '</div>';
+    } else if (b.id === 'footer_sign' || b.id === 'signatures') {
+      innerSectionsHtml +=
+        '<div class="bilty-footer-bar">' +
+          '<table style="width:100%;border-collapse:collapse;border:none;">' +
+            '<tr>' +
+              '<td style="border:none;padding:0;width:45%;font-size:10.5px;">' + escHtml(pt.terms_text || 'Terms: Goods booked at Owner Risk.') + ((rawPt && rawPt.show_booked_by === false) ? '' : ('<br>Booked By: <b>' + bookedBy + '</b>')) + '</td>' +
+              '<td style="border:none;padding:0;width:27%;text-align:center;font-size:11px;vertical-align:bottom;"><b>Receiver Sign &amp; Stamp</b></td>' +
+              '<td style="border:none;padding:0;width:28%;text-align:right;font-size:11px;vertical-align:bottom;"><b>For ' + tName + '</b><br><small>(Authorized Signatory)</small></td>' +
+            '</tr>' +
+          '</table>' +
+          '<div class="print-dev-credit" style="text-align:right;font-size:9.5px;color:#333;border-top:1px dotted #777;margin-top:3px;padding-top:2px;">' + devCredit + '</div>' +
+        '</div>';
+    }
+  }
+
+  if (isPreprint && fontDelta !== 0) {
+    innerSectionsHtml = innerSectionsHtml.replace(/font-size:\s*([0-9.]+)px/gi, function(_, sz) {
+      return 'font-size:' + Math.max(8, Math.min(30, (parseFloat(sz) || 12) + fontDelta)).toFixed(1) + 'px';
+    });
+  }
+  const slotStyle = (isPreprint && (offTop || offLeft)) ? (' style="padding-top:' + offTop + 'mm;padding-left:' + offLeft + 'mm;"') : '';
+  const copyCls = 'bilty-copy' + (isPreprint ? ' preprint-mode' : '');
+  const copyFontStyle = (isPreprint && fontDelta !== 0) ? ('font-size:' + Math.max(8, Math.min(26, 12 + fontDelta)) + 'px;') : '';
+  return '<div class="bilty-half-slot"' + slotStyle + '><div class="' + copyCls + '" style="border-color:' + themeColor + ';' + copyFontStyle + '">' + innerSectionsHtml + '</div></div>';
+}
+
+function closeMobPrintOverlay() {
+  var el = document.getElementById('mobPrintOverlay');
+  if (el) el.remove();
+  var st = document.getElementById('mobPrintOverlayStyle');
+  if (st) st.remove();
+  _dmSyncHeaderBackBtn();
+}
+
+function _dmShowMobileDocOverlay(titleText, bodyHtml, extraCss) {
+  closeMobPrintOverlay();
+  const baseCss =
+    ' #mobPrintOverlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:#ffffff;color:#0f172a;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0;margin:0;font-family:Arial,sans-serif;}' +
+    ' #mobPrintOverlay table{width:100%;border-collapse:collapse;font-size:12px;}' +
+    ' #mobPrintOverlay th,#mobPrintOverlay td{border:1px solid #334155;padding:5px 6px;text-align:left;}' +
+    ' #mobPrintOverlay th{background:#f1f5f9;font-weight:700;}' +
+    ' #printArea img{max-width:100%;height:auto;display:block;margin:0 auto;}' +
+    ' @media print{@page{size:A4 portrait;margin:8mm;} body > *:not(#mobPrintOverlay){display:none !important;} .no-print{display:none !important;} #mobPrintOverlay{position:static !important;overflow:visible !important;background:#ffffff !important;} #printArea img{max-width:100% !important;max-height:225mm !important;object-fit:contain !important;page-break-inside:avoid !important;}}';
+  const ovStyle = document.createElement('style');
+  ovStyle.id = 'mobPrintOverlayStyle';
+  ovStyle.textContent = (extraCss || '') + baseCss;
+  document.head.appendChild(ovStyle);
+  const ov = document.createElement('div');
+  ov.id = 'mobPrintOverlay';
+  ov.innerHTML =
+    '<div class="no-print" style="position:sticky;top:0;z-index:10;background:#0f172a;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">' +
+      '<button type="button" onclick="closeMobPrintOverlay()" style="padding:7px 12px;font-weight:bold;background:#334155;color:#fde047;border:1px solid #fde047;border-radius:6px;cursor:pointer;">&#8592; Back</button>' +
+      '<span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(titleText) + '</span>' +
+      '<button type="button" onclick="window.print()" style="padding:7px 12px;font-weight:bold;background:#16a34a;color:#fff;border:none;border-radius:6px;cursor:pointer;white-space:nowrap;">Print / PDF</button>' +
+    '</div>' +
+    '<div id="printArea" style="padding:10px;">' + bodyHtml + '</div>';
+  document.body.appendChild(ov);
+  _dmPushMobileState();
+  _dmSyncHeaderBackBtn();
+}
+
+const _DM_POD_CACHE = {};
+
+async function viewMobilePodByLR(lrNo) {
+  const recs = (META && META.snapshot && META.snapshot.records) || [];
+  const target = String(lrNo || '').trim().toUpperCase();
+  const r = recs.find(x => String((x && x.lr_no) || '').trim().toUpperCase() === target);
+  if (!r) { alert('GR record not found.'); return; }
+  const infoHtml =
+    '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;font-size:12.5px;">' +
+      '<b>GR No.:</b> ' + escHtml(r.lr_no) + ' &nbsp;|&nbsp; <b>Date:</b> ' + escHtml(_mobFormatDateDMY(r.b_date)) + '<br>' +
+      '<b>Consignor:</b> ' + escHtml(r.consignor || '-') + ' &nbsp;|&nbsp; <b>Consignee:</b> ' + escHtml(r.consignee || '-') + '<br>' +
+      '<b>To Station:</b> ' + escHtml(r.to_station || '-') + ' &nbsp;|&nbsp; <b>Status:</b> ' + escHtml(r.tracking_status || 'Delivered') +
+      (r.pod_uploaded_at ? ('<br><b>POD Uploaded:</b> ' + escHtml(r.pod_uploaded_at)) : '') +
+    '</div>';
+  const rawImg = String(r.pod_image || '').trim();
+  if (rawImg.indexOf('data:image/') === 0) {
+    _dmShowMobileDocOverlay('POD — GR #' + r.lr_no, infoHtml + '<div style="text-align:center;"><img src="' + rawImg + '" style="max-width:100%;height:auto;border:1px solid #94a3b8;border-radius:8px;"></div>', '');
+    return;
+  }
+  let fid = String(r.pod_file_id || '').trim();
+  if (!fid && rawImg.indexOf('GDRIVE_POD:') === 0) {
+    fid = rawImg.slice('GDRIVE_POD:'.length).trim();
+  }
+  if (!fid) {
+    _dmShowMobileDocOverlay('POD — GR #' + r.lr_no, infoHtml + '<div style="padding:16px;text-align:center;color:#b45309;font-weight:700;">POD image is not synced to cloud yet. Please sync from Desktop or re-upload POD.</div>', '');
+    return;
+  }
+  if (_DM_POD_CACHE[fid]) {
+    _dmShowMobileDocOverlay('POD — GR #' + r.lr_no, infoHtml + '<div style="text-align:center;"><img src="' + _DM_POD_CACHE[fid] + '" style="max-width:100%;height:auto;border:1px solid #94a3b8;border-radius:8px;"></div>', '');
+    return;
+  }
+  dmShowWait('Loading POD photo from cloud... Please wait');
+  _dmShowMobileDocOverlay('POD — GR #' + r.lr_no, infoHtml + '<div id="podViewBody" style="padding:24px;text-align:center;color:#1d4ed8;font-weight:700;"><div class="dm-spinner"></div>Loading POD photo from cloud... Please wait.</div>', '');
+  try {
+    const pwdVal = USER_PWD || (document.getElementById('inpPwd') ? document.getElementById('inpPwd').value.trim() : '');
+    const res = await callBridge({ action: 'get_pod_image', client_id: APP_CFG.client_id, password: pwdVal, file_id: fid });
+    const box = document.getElementById('podViewBody');
+    if (res && res.status === 'ok' && res.pod_image) {
+      _DM_POD_CACHE[fid] = res.pod_image;
+      if (box) box.innerHTML = '<img src="' + res.pod_image + '" style="max-width:100%;height:auto;border:1px solid #94a3b8;border-radius:8px;">';
+    } else {
+      if (box) { box.style.color = '#dc2626'; box.textContent = (res && res.message) || 'POD image could not be loaded.'; }
+    }
+  } catch (e) {
+    const box = document.getElementById('podViewBody');
+    if (box) { box.style.color = '#dc2626'; box.textContent = 'Error loading POD: ' + e.message; }
+  } finally {
+    dmHideWait();
+  }
+}
+
+function printMobileChallanByNo(chNo) {
+  const chList = (META && META.snapshot && META.snapshot.vehicle_challans) || [];
+  const target = String(chNo || '').trim().toUpperCase();
+  const ch = chList.find(x => String((x && x.challan_no) || '').trim().toUpperCase() === target);
+  if (!ch) { alert('Challan not found.'); return; }
+  const recs = (META && META.snapshot && META.snapshot.records) || [];
+  let lrArr = [];
+  try { lrArr = JSON.parse(ch.lr_list || '[]'); } catch (e) { lrArr = []; }
+  const lrSet = {};
+  lrArr.forEach(x => { lrSet[String(x || '').trim().toUpperCase()] = true; });
+  const loaded = recs.filter(r => lrSet[String((r && r.lr_no) || '').trim().toUpperCase()] || String((r && r.challan_no) || '').trim().toUpperCase() === target);
+  const coName = (META && META.company_name) || APP_CFG.company_name || 'Transport Company';
+  const coAddr = (META && META.company_address) || '';
+  const coPh = (META && META.company_phone) || '';
+  let rowsHtml = '';
+  let totPkgs = 0, totWt = 0, totFrt = 0;
+  loaded.forEach((r, idx) => {
+    const pk = Number(r.pkg_count || 0) || 0;
+    const wt = Number(r.charge_wt || 0) || 0;
+    const fr = Number(r.total_freight || 0) || 0;
+    totPkgs += pk; totWt += wt; totFrt += fr;
+    rowsHtml += '<tr><td>' + (idx + 1) + '</td><td><b>' + escHtml(r.lr_no) + '</b></td><td>' + escHtml(_mobFormatDateDMY(r.b_date)) + '</td><td>' + escHtml(r.consignor || '') + '</td><td>' + escHtml(r.consignee || '') + '</td><td>' + escHtml(r.to_station || '') + '</td><td>' + escHtml(r.packages || pk) + '</td><td>' + wt + '</td><td>' + escHtml(r.pay_mode || '') + '</td><td style="text-align:right;">' + fr.toFixed(2) + '</td></tr>';
+  });
+  if (!rowsHtml) rowsHtml = '<tr><td colspan="10" style="text-align:center;">No GRs linked</td></tr>';
+  const bodyHtml =
+    '<div style="border:2px solid #0f172a;padding:10px;background:#fff;">' +
+      '<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:8px;">' +
+        '<div style="font-size:18px;font-weight:800;text-transform:uppercase;">' + escHtml(coName) + '</div>' +
+        (coAddr ? '<div style="font-size:11px;">' + escHtml(coAddr) + '</div>' : '') +
+        (coPh ? '<div style="font-size:11px;">' + escHtml(coPh) + '</div>' : '') +
+        '<div style="margin-top:4px;font-size:13px;font-weight:700;background:#0f172a;color:#fff;display:inline-block;padding:2px 10px;">VEHICLE GOODS CHALLAN / DISPATCH MANIFEST</div>' +
+      '</div>' +
+      '<table style="margin-bottom:8px;">' +
+        '<tr><td><b>Challan No:</b> ' + escHtml(ch.challan_no) + '</td><td><b>Date:</b> ' + escHtml(_mobFormatDateDMY(ch.challan_date)) + '</td></tr>' +
+        ((Number(ch.tracked_km || 0) > 0 || ch.trip_status) ? ('<tr><td><b>Total KM Run:</b> ' + (Number(ch.tracked_km || 0) > 0 ? (Number(ch.tracked_km).toFixed(1) + ' km') : '-') + '</td><td><b>Trip Status:</b> ' + escHtml(ch.trip_status || 'Active') + '</td></tr>') : '') +
+        '<tr><td><b>Truck No:</b> ' + escHtml(ch.truck_no || '-') + '</td><td><b>Route:</b> ' + escHtml(ch.from_station || '') + ' &rarr; ' + escHtml(ch.to_station || '') + '</td></tr>' +
+        '<tr><td><b>Driver:</b> ' + escHtml(ch.driver_name || '-') + '</td><td><b>Driver Mobile:</b> ' + escHtml(ch.driver_mobile || '-') + '</td></tr>' +
+        '<tr><td><b>Owner/Broker:</b> ' + escHtml(ch.owner_name || '-') + '</td><td><b>Total GRs:</b> ' + (loaded.length || ch.total_grs || 0) + '</td></tr>' +
+      '</table>' +
+      '<div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>GR No</th><th>Date</th><th>Consignor</th><th>Consignee</th><th>To</th><th>Pkgs</th><th>Wt</th><th>Mode</th><th style="text-align:right;">Freight</th></tr></thead><tbody>' + rowsHtml + '</tbody>' +
+      '<tfoot><tr style="background:#f1f5f9;font-weight:700;"><td colspan="6">TOTAL</td><td>' + (totPkgs || ch.total_pkgs || 0) + '</td><td>' + (totWt || ch.total_wt || 0) + '</td><td></td><td style="text-align:right;">' + (totFrt || Number(ch.total_freight || 0)).toFixed(2) + '</td></tr></tfoot></table></div>' +
+      '<table style="margin-top:8px;">' +
+        '<tr><td><b>Lorry Hire:</b> Rs. ' + Number(ch.lorry_hire || 0).toFixed(2) + '</td><td><b>Advance Paid:</b> Rs. ' + Number(ch.advance_paid || 0).toFixed(2) + '</td><td><b>Balance Hire:</b> Rs. ' + Number(ch.balance_hire || 0).toFixed(2) + '</td></tr>' +
+      '</table>' +
+      (ch.remarks ? '<div style="margin-top:6px;font-size:11.5px;"><b>Remarks:</b> ' + escHtml(ch.remarks) + '</div>' : '') +
+    '</div>';
+  _dmShowMobileDocOverlay('Challan ' + ch.challan_no, bodyHtml, '');
+}
+
+function printMobileBillByNo(billNo) {
+  const bList = (META && META.snapshot && META.snapshot.monthly_bills) || [];
+  const target = String(billNo || '').trim().toUpperCase();
+  const b = bList.find(x => String((x && x.bill_no) || '').trim().toUpperCase() === target);
+  if (!b) { alert('Bill not found.'); return; }
+  const recs = (META && META.snapshot && META.snapshot.records) || [];
+  let lrArr = [];
+  try { lrArr = JSON.parse(b.lr_list || '[]'); } catch (e) { lrArr = []; }
+  const lrSet = {};
+  lrArr.forEach(x => { lrSet[String(x || '').trim().toUpperCase()] = true; });
+  const billed = recs.filter(r => lrSet[String((r && r.lr_no) || '').trim().toUpperCase()] || String((r && r.bill_no) || '').trim().toUpperCase() === target);
+  const coName = (META && META.company_name) || APP_CFG.company_name || 'Transport Company';
+  const coAddr = (META && META.company_address) || '';
+  const coPh = (META && META.company_phone) || '';
+  const coGst = (META && META.company_gstin) || '';
+  let rowsHtml = '';
+  billed.forEach((r, idx) => {
+    rowsHtml += '<tr><td>' + (idx + 1) + '</td><td><b>' + escHtml(r.lr_no) + '</b></td><td>' + escHtml(_mobFormatDateDMY(r.b_date)) + '</td><td>' + escHtml(r.consignee || '') + '</td><td>' + escHtml(r.to_station || '') + '</td><td>' + escHtml(r.packages || r.pkg_count || '') + '</td><td>' + Number(r.charge_wt || 0) + '</td><td style="text-align:right;">' + Number(r.total_freight || 0).toFixed(2) + '</td></tr>';
+  });
+  if (!rowsHtml) rowsHtml = '<tr><td colspan="8" style="text-align:center;">No GRs linked</td></tr>';
+  const bodyHtml =
+    '<div style="border:2px solid #0f172a;padding:10px;background:#fff;">' +
+      '<div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:8px;">' +
+        '<div style="font-size:18px;font-weight:800;text-transform:uppercase;">' + escHtml(coName) + '</div>' +
+        (coAddr ? '<div style="font-size:11px;">' + escHtml(coAddr) + '</div>' : '') +
+        (coPh ? '<div style="font-size:11px;">' + escHtml(coPh) + (coGst ? ' | GSTIN: ' + escHtml(coGst) : '') + '</div>' : '') +
+        '<div style="margin-top:4px;font-size:13px;font-weight:700;background:#15803d;color:#fff;display:inline-block;padding:2px 10px;">MONTHLY FREIGHT BILL</div>' +
+      '</div>' +
+      '<table style="margin-bottom:8px;">' +
+        '<tr><td><b>Bill No:</b> ' + escHtml(b.bill_no) + '</td><td><b>Bill Date:</b> ' + escHtml(_mobFormatDateDMY(b.bill_date)) + '</td></tr>' +
+        '<tr><td><b>Party / Consignor:</b> ' + escHtml(b.company_name || '') + '</td><td><b>Period:</b> ' + escHtml(_mobFormatDateDMY(b.from_date)) + ' to ' + escHtml(_mobFormatDateDMY(b.to_date)) + '</td></tr>' +
+        '<tr><td><b>Payment Status:</b> ' + escHtml(b.pay_status || 'Unpaid') + '</td><td><b>Total GRs:</b> ' + billed.length + '</td></tr>' +
+      '</table>' +
+      '<div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>GR No</th><th>Date</th><th>Consignee</th><th>To Station</th><th>Pkgs</th><th>Wt</th><th style="text-align:right;">Freight</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+      '<table style="margin-top:8px;">' +
+        '<tr><td><b>Sub-Total:</b></td><td style="text-align:right;">Rs. ' + Number(b.sub_total || 0).toFixed(2) + '</td></tr>' +
+        (Number(b.gst_amt || 0) ? '<tr><td><b>GST (' + Number(b.gst_pct || 0) + '%):</b></td><td style="text-align:right;">Rs. ' + Number(b.gst_amt || 0).toFixed(2) + '</td></tr>' : '') +
+        (Number(b.other_adj || 0) ? '<tr><td><b>Other / Adj:</b></td><td style="text-align:right;">Rs. ' + Number(b.other_adj || 0).toFixed(2) + '</td></tr>' : '') +
+        '<tr style="background:#dcfce7;font-size:13.5px;"><td><b>NET BILL AMOUNT:</b></td><td style="text-align:right;"><b>Rs. ' + Number(b.net_amount || 0).toFixed(2) + '</b></td></tr>' +
+        '<tr><td><b>Paid / Balance:</b></td><td style="text-align:right;">Paid: Rs. ' + Number(b.paid_amount || 0).toFixed(2) + ' | Balance: Rs. ' + Number(b.balance_amount || 0).toFixed(2) + '</td></tr>' +
+      '</table>' +
+    '</div>';
+  _dmShowMobileDocOverlay('Bill ' + b.bill_no, bodyHtml, '');
+}
+
+function printMobileBiltyByLR(lrNo) {
+  const recs = (META && META.snapshot && META.snapshot.records) || [];
+  const target = String(lrNo || '').trim().toUpperCase();
+  const r = recs.find(x => String((x && x.lr_no) || '').trim().toUpperCase() === target);
+  if (!r) { alert('Bilty not found for printing.'); return; }
+  const settings = (META && META.snapshot && META.snapshot.settings) || (META && META.settings) || {};
+  const pt = _mobGetActivePrintTemplateConfig(settings);
+  const rawPt = pt.rawPt || {};
+  const copyMode = (settings && settings.bilty_print_copies) || (rawPt && rawPt.bilty_print_copies) || (RC && RC.bilty_print_copies) || (META && META.bilty_print_copies) || 'ALL_4';
+
+  let copies = ['CONSIGNEE COPY', 'CONSIGNOR COPY', 'DRIVER COPY', 'OFFICE COPY'];
+  if (copyMode === 'DRIVER_OFFICE') copies = ['DRIVER COPY', 'OFFICE COPY'];
+  else if (copyMode === 'CONSIGNEE_CONSIGNOR') copies = ['CONSIGNEE COPY', 'CONSIGNOR COPY'];
+  else if (copyMode === 'CONSIGNEE_ONLY') copies = ['CONSIGNEE COPY'];
+  else if (copyMode === 'CONSIGNOR_ONLY') copies = ['CONSIGNOR COPY'];
+  else if (copyMode === 'DRIVER_ONLY') copies = ['DRIVER COPY'];
+  else if (copyMode === 'OFFICE_ONLY') copies = ['OFFICE COPY'];
+
+  const isPreP = (rawPt && rawPt.print_paper_mode === 'PREPRINT_DATA_ONLY');
+  let bodyHtml = '';
+  if (pt.page_mode === 'single_full') {
+    for (let i = 0; i < copies.length; i++) {
+      const isLast = (i === copies.length - 1);
+      if (i > 0) {
+        bodyHtml += '<div class="no-print-sep" style="background:#1e293b;color:#fff;text-align:center;padding:5px;margin:12px 0;font-weight:bold;font-size:12px;">=== PAGE ' + (i + 1) + ' (' + escHtml(copies[i]) + ') ===</div>';
+      }
+      bodyHtml += '<div class="bilty-print-page' + (isLast ? '' : ' bilty-page-break') + '">' +
+        _mobBuildDesktopCopyHTML(r, copies[i] + ' (FULL PAGE)', settings, pt) +
+      '</div>';
+    }
+  } else {
+    const totalPages = Math.ceil(copies.length / 2);
+    for (let p = 0; p < totalPages; p++) {
+      const c1 = copies[p * 2];
+      const c2 = copies[p * 2 + 1];
+      const isLastPg = (p === totalPages - 1);
+      if (p > 0) {
+        bodyHtml += '<div class="no-print-sep" style="background:#1e293b;color:#fff;text-align:center;padding:5px;margin:12px 0;font-weight:bold;font-size:12px;letter-spacing:1px;">=== PAGE ' + (p + 1) + ' (' + escHtml(c1) + (c2 ? (' &amp; ' + escHtml(c2)) : '') + ') ===</div>';
+      }
+      bodyHtml += '<div class="bilty-print-page' + (isLastPg ? '' : ' bilty-page-break') + '">';
+      bodyHtml += _mobBuildDesktopCopyHTML(r, c1, settings, pt);
+      if (c2) {
+        if (!isPreP) bodyHtml += '<div class="bilty-cut-line">--- &#9986; CUT HERE (HALF PAGE) ---</div>';
+        bodyHtml += _mobBuildDesktopCopyHTML(r, c2, settings, pt);
+      }
+      bodyHtml += '</div>';
+    }
+  }
+
+  // Mobile-safe in-page print preview overlay (works even when popups are blocked on Android Chrome / local HTML / PWA)
+  const existingOv = document.getElementById('mobPrintOverlay');
+  if (existingOv) existingOv.remove();
+  const existingSt = document.getElementById('mobPrintOverlayStyle');
+  if (existingSt) existingSt.remove();
+  const desktopCss =
+    'html,body{margin:0;padding:0;background:#ffffff;color:#000000;font-family:Arial,sans-serif;}' +
+    '#printArea{width:100%;margin:0;padding:0;background:#ffffff;color:#000000;}' +
+    '.bilty-print-page{width:100%;box-sizing:border-box;}' +
+    '.bilty-page-break{page-break-after:always !important;break-after:page !important;}' +
+    '.bilty-half-slot{height:124mm;min-height:120mm;max-height:126mm;box-sizing:border-box;page-break-inside:avoid !important;break-inside:avoid !important;}' +
+    '.bilty-cut-line{height:5mm;border-top:1.5px dashed #333333;text-align:center;font-size:10px;color:#333333;margin:2mm 0 2mm 0;line-height:1;padding-top:2px;box-sizing:border-box;}' +
+    '.bilty-copy{position:relative;height:122mm;min-height:118mm;max-height:124mm;border:2px solid #000000;padding:8px 12px;margin:0;page-break-inside:avoid !important;break-inside:avoid !important;font-size:12px;font-family:Arial,sans-serif;background:#ffffff;color:#000000;box-sizing:border-box;}' +
+    '.bilty-copy.preprint-mode,.bilty-copy.preprint-mode *{border-color:transparent !important;background:transparent !important;box-shadow:none !important;}' +
+    '.bilty-copy.preprint-mode .bilty-header,.bilty-copy.preprint-mode .bilty-footer-bar,.bilty-copy.preprint-mode .copy-badge,.bilty-copy.preprint-mode th,.bilty-copy.preprint-mode .bilty-chg-label{visibility:hidden !important;}' +
+    '.bilty-copy.preprint-mode .bilty-box,.bilty-copy.preprint-mode td{color:transparent !important;}' +
+    '.bilty-copy.preprint-mode span,.bilty-copy.preprint-mode .bilty-goods-cell div,.bilty-copy.preprint-mode .bilty-chg-val{color:#000000 !important;visibility:visible !important;}' +
+    '.bilty-header{text-align:center;border-bottom:2px solid #000000;padding-bottom:5px;margin-bottom:6px;position:relative;}' +
+    '.bilty-header h2{margin:2px 0;font-size:21px;letter-spacing:0.5px;text-transform:uppercase;}' +
+    '.bilty-top-strip{font-size:10.5px;font-weight:bold;margin-bottom:2px;color:#111111;}' +
+    '.bilty-box{border:1px solid #000000;padding:6px 9px;line-height:1.5;font-size:12px;vertical-align:top;}' +
+    '.bilty-table{width:100%;border-collapse:collapse;margin-top:6px;}' +
+    '.bilty-table th{border:1px solid #000000;padding:5px 6px;color:#000000;background:#f2f2f2 !important;text-align:left;font-size:11.5px;font-weight:bold;}' +
+    '.bilty-table td{border:1px solid #000000;padding:4px 7px;vertical-align:middle;color:#000000;background:#ffffff !important;text-align:left;font-size:12px;}' +
+    '.bilty-goods-cell{vertical-align:top !important;padding:8px 8px !important;line-height:1.5;}' +
+    '.bilty-chg-label{font-weight:bold;background:#fafafa !important;padding:3.5px 8px !important;font-size:11.5px !important;}' +
+    '.bilty-chg-val{text-align:right !important;font-weight:bold;padding:3.5px 8px !important;font-size:12px !important;}' +
+    '.bilty-total-row td{border-top:2px solid #000000 !important;border-bottom:2px solid #000000 !important;background:#f2f2f2 !important;padding:5px 8px !important;font-size:12.5px !important;font-weight:bold;}' +
+    '.bilty-footer-bar{position:absolute;left:14px;right:14px;bottom:8px;border-top:1.5px solid #000000;padding-top:6px;font-size:11px;}' +
+    '.copy-badge{float:right;border:1px solid #000000;padding:2px 7px;font-weight:bold;font-size:11px;}' +
+    '@media print{@page{size:A4 portrait;margin:0;}*{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }.no-print,.no-print-sep{display:none !important;}html,body,#printArea{margin:0 !important;padding:0 !important;background:#ffffff !important;}}';
+
+  const ovStyle = document.createElement('style');
+  ovStyle.id = 'mobPrintOverlayStyle';
+  ovStyle.textContent = desktopCss +
+    ' #mobPrintOverlay{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:#ffffff;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0;margin:0;}' +
+    ' @media print{body > *:not(#mobPrintOverlay){display:none !important;} #mobPrintOverlay{position:static !important;overflow:visible !important;}}';
+  document.head.appendChild(ovStyle);
+  const ov = document.createElement('div');
+  ov.id = 'mobPrintOverlay';
+  ov.innerHTML =
+    '<div class="no-print" style="position:sticky;top:0;z-index:10;background:#0f172a;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">' +
+      '<button type="button" onclick="closeMobPrintOverlay()" style="padding:7px 12px;font-weight:bold;background:#334155;color:#fde047;border:1px solid #fde047;border-radius:6px;cursor:pointer;">&#8592; Back</button>' +
+      '<span><b>GR #' + escHtml(r.lr_no) + '</b> (' + copies.length + ' copies)</span>' +
+      '<button type="button" onclick="window.print()" style="padding:7px 12px;font-weight:bold;background:#16a34a;color:#fff;border:none;border-radius:6px;cursor:pointer;">Print / PDF</button>' +
+    '</div>' +
+    '<div id="printArea" style="padding:6px;">' + bodyHtml + '</div>';
+  document.body.appendChild(ov);
+  _dmPushMobileState();
+  _dmSyncHeaderBackBtn();
+}
+
+async function submitMobileNewBilty(printAfter) {
+  const msgEl = document.getElementById('mbFormMsg');
+  const btn = document.getElementById('btnSaveMobileBilty');
+  const btnP = document.getElementById('btnSavePrintMobileBilty');
+  const consignor = (document.getElementById('mbConsignor').value || '').trim();
+  const fromStn = (document.getElementById('mbFromStation').value || '').trim();
+  const toStn = (document.getElementById('mbToStation').value || '').trim();
+  const consignee = (document.getElementById('mbConsignee').value || '').trim();
+  const bDate = (document.getElementById('mbDate').value || '').trim();
+  if (!consignor || !fromStn || !toStn || !consignee || !bDate) {
+    msgEl.style.color = '#dc2626';
+    msgEl.textContent = 'Please fill Consignor, From Station, To Station, Consignee and Date.';
+    return;
+  }
+  const pkgCnt = parseFloat(document.getElementById('mbPkgCount').value) || 0;
+  const pkgUnit = document.getElementById('mbPkgUnit').value || 'Nag';
+  const gdSel = document.getElementById('mbGodown');
+  const gdName = gdSel ? (gdSel.value || '') : '';
+  const gdId = (gdSel && gdSel.selectedOptions && gdSel.selectedOptions[0]) ? (parseInt(gdSel.selectedOptions[0].getAttribute('data-gid') || '0', 10) || 0) : 0;
+  const totalFreight = calcMobileBiltyFreight();
+
+  const biltyObj = {
+    lr_no: 'AUTO',
+    b_date: bDate,
+    consignor: consignor,
+    consignee: consignee,
+    from_station: fromStn,
+    to_station: toStn,
+    godown_id: gdId,
+    godown_name: gdName,
+    item_desc: (document.getElementById('mbItem').value || '').trim(),
+    truck_no: (document.getElementById('mbTruckNo').value || '').trim(),
+    pkg_count: pkgCnt,
+    pkg_unit: pkgUnit,
+    packages: pkgCnt + ' ' + pkgUnit,
+    actual_wt: parseFloat(document.getElementById('mbActWt').value) || 0,
+    charge_wt: parseFloat(document.getElementById('mbChgWt').value) || 0,
+    rate: parseFloat(document.getElementById('mbRate').value) || 0,
+    rate_type: document.getElementById('mbRateType').value || 'Per Kg',
+    other_chg: parseFloat(document.getElementById('mbOtherChg').value) || 0,
+    dd_chg: parseFloat(document.getElementById('mbDdChg').value) || 0,
+    hamali_chg: 0,
+    toll_tax: 0,
+    total_freight: Number(totalFreight.toFixed(2)),
+    pay_mode: document.getElementById('mbPayMode').value || 'To Pay',
+    delivery_type: document.getElementById('mbDeliveryType').value || 'DD',
+    invoice_no: (document.getElementById('mbInvNo').value || '').trim(),
+    eway_bill: (document.getElementById('mbEway').value || '').trim(),
+    mobile_req_id: MOBILE_BILTY_REQ_ID
+  };
+
+  if (btn) btn.disabled = true;
+  if (btnP) btnP.disabled = true;
+  msgEl.style.color = '#1e3a8a';
+  msgEl.textContent = 'Assigning unique GR No. and syncing...';
+  dmShowWait('Saving Bilty & syncing to cloud... Please wait');
+  try {
+    const cid = (document.getElementById('inpCid').value || APP_CFG.client_id).trim().toUpperCase();
+    const res = await fetch(APP_CFG.bridge_url, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'client_create_bilty',
+        folder_id: APP_CFG.folder_id,
+        client_id: cid,
+        password: USER_PWD,
+        client_req_id: MOBILE_BILTY_REQ_ID,
+        bilty: biltyObj
+      })
+    });
+    const data = await res.json();
+    if (data.status === 'ok' && data.bilty) {
+      if (!META.snapshot) META.snapshot = {};
+      if (!Array.isArray(META.snapshot.records)) META.snapshot.records = [];
+      META.snapshot.records.unshift(data.bilty);
+      renderKPIs();
+      renderActiveTab();
+      msgEl.style.color = '#15803d';
+      msgEl.textContent = data.message || ('Bilty GR No. ' + data.lr_no + ' Saved!');
+      if (printAfter && data.lr_no) {
+        printMobileBiltyByLR(data.lr_no);
+      }
+      setTimeout(() => { closeMobileNewBiltyForm(); }, 1600);
+    } else {
+      msgEl.style.color = '#dc2626';
+      msgEl.textContent = data.message || 'Failed to save Bilty.';
+    }
+  } catch (e) {
+    msgEl.style.color = '#dc2626';
+    msgEl.textContent = 'Cloud Sync Error: ' + e.message;
+  } finally {
+    dmHideWait();
+    if (btn) btn.disabled = false;
+    if (btnP) btnP.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
