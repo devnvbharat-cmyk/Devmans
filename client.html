@@ -404,6 +404,7 @@ async function doLogin() {
           document.getElementById('appBox').classList.remove('hidden');
           document.getElementById('bottomNav').classList.remove('hidden');
           renderNav(); renderKPIs(); renderActiveTab();
+          dmHideWait();
           usedCache = true;
         }
       }
@@ -430,7 +431,7 @@ async function doLogin() {
     document.getElementById('appBox').classList.remove('hidden');
     document.getElementById('bottomNav').classList.remove('hidden');
     renderNav(); renderKPIs(); renderActiveTab();
-  } catch (e) { msg.textContent = 'Error: ' + e.message; }
+  } catch (e) { msg.textContent = 'Error: ' + e.message; } finally { dmHideWait(); }
 }
 
 function _dmSyncHeaderBackBtn() {
