@@ -220,7 +220,7 @@ button:active,.btn:active{transform:scale(0.96);opacity:0.84;transition:transfor
 <div id="bottomNav" class="nav hidden"></div>
 <div id="dmWaitOverlay" class="hidden no-print"><div class="dm-wait-box"><div class="dm-spinner"></div><div id="dmWaitText" class="dm-wait-text">Please wait...</div></div></div>
 <script>
-const APP_CFG = {"client_id": "COMP_001", "company_name": "DEVMANS TRANSPORT", "branch_title": "MAIN OFFICE", "software_type": "TRANSPORT", "role_mode": "CLIENT", "folder_id": "1xr6dIsycFMxKB5BaSgHVPSVnx5scXqKE", "bridge_url": "https://script.google.com/macros/s/AKfycbwYYQvjSaTeD9w2oDI68Ox3jTS6yqND-gLB27teGEDjMEvYGediCy8tolbuRBg3R5Gh/exec", "dev_unlock_hash": "s123:350ac666f61c2bbca5b0533af0b598153075154e5efc06f601e1bc5bbbe05219", "tabs": [{"key": "records", "label": "Bilty / GR", "titleKeys": ["lr_no", "consignor", "consignee"], "subKeys": ["b_date", "to_station", "total_freight", "pay_mode"]}, {"key": "monthly_bills", "label": "Bills", "titleKeys": ["bill_no", "company_name"], "subKeys": ["bill_date", "net_amount", "balance_amount", "pay_status"]}, {"key": "vehicle_challans", "label": "Challans", "titleKeys": ["challan_no", "truck_no"], "subKeys": ["challan_date", "to_station", "lorry_hire", "balance_hire"]}, {"key": "ledger_payments", "label": "Payments", "titleKeys": ["company_name", "pay_mode"], "subKeys": ["pay_date", "amount", "bill_no"]}]};
+const APP_CFG = {"client_id": "COMP_001", "company_name": "DEVMANS TRANSPORT", "branch_title": "MAIN OFFICE", "software_type": "TRANSPORT", "role_mode": "CLIENT", "folder_id": "1xr6dIsycFMxKB5BaSgHVPSVnx5scXqKE", "bridge_url": "https://script.google.com/macros/s/AKfycbwYYQvjSaTeD9w2oDI68Ox3jTS6yqND-gLB27teGEDjMEvYGediCy8tolbuRBg3R5Gh/exec", "dev_unlock_hash": "", "tabs": [{"key": "records", "label": "Bilty / GR", "titleKeys": ["lr_no", "consignor", "consignee"], "subKeys": ["b_date", "to_station", "total_freight", "pay_mode"]}, {"key": "monthly_bills", "label": "Bills", "titleKeys": ["bill_no", "company_name"], "subKeys": ["bill_date", "net_amount", "balance_amount", "pay_status"]}, {"key": "vehicle_challans", "label": "Challans", "titleKeys": ["challan_no", "truck_no"], "subKeys": ["challan_date", "to_station", "lorry_hire", "balance_hire"]}, {"key": "ledger_payments", "label": "Payments", "titleKeys": ["company_name", "pay_mode"], "subKeys": ["pay_date", "amount", "bill_no"]}]};
 
 const _DM_LS_KEY = 'dm_cloud_cfg_' + (APP_CFG.client_id || 'CLIENT') + '_' + (APP_CFG.role_mode || 'APP');
 function _dmSha256Hex(ascii) {
@@ -707,15 +707,32 @@ function _dmGetDriverActiveChallans() {
   const ci = _dmGetCompletedChallanLrSet();
   const states = _dmLoadTripStates();
   const chMetaMap = {};
+  const lrToChMap = {};
   const chs = (META && META.snapshot && META.snapshot.vehicle_challans) || [];
   chs.forEach(c => {
-    const k = String((c && c.challan_no) || '').trim().toUpperCase();
-    if (k) chMetaMap[k] = c;
+    const chNoRaw = String((c && c.challan_no) || '').trim();
+    const k = chNoRaw.toUpperCase();
+    if (k) {
+      chMetaMap[k] = c;
+      let lrArr = [];
+      try { lrArr = JSON.parse(c.lr_list || '[]'); } catch (e) {}
+      if (Array.isArray(lrArr)) {
+        lrArr.forEach(lr => {
+          const lk = String(lr || '').trim().toUpperCase();
+          if (lk && !lrToChMap[lk]) lrToChMap[lk] = chNoRaw;
+        });
+      }
+    }
   });
   const recs = ((META && META.snapshot && META.snapshot.records) || []).filter(r => !_dmIsRecordHiddenForDriver(r, ci));
   const map = {};
   recs.forEach(r => {
-    const chNo = String(r.challan_no || '').trim();
+    const lrKey = String(r.lr_no || '').trim().toUpperCase();
+    let chNo = String(r.challan_no || '').trim();
+    if (!chNo && lrKey && lrToChMap[lrKey]) {
+      chNo = lrToChMap[lrKey];
+      r.challan_no = chNo;
+    }
     if (!chNo) return;
     const key = chNo.toUpperCase();
     if (ci.chSet[key]) return;
@@ -727,6 +744,17 @@ function _dmGetDriverActiveChallans() {
     if (String(r.tracking_status || '').toLowerCase() === 'delivered' || _dmHasPodUploaded(r)) {
       map[key].delivered += 1;
     }
+  });
+  // Also include active challans from vehicle_challans even if records haven't linked yet
+  chs.forEach(c => {
+    const chNo = String((c && c.challan_no) || '').trim();
+    const key = chNo.toUpperCase();
+    if (!key || ci.chSet[key] || map[key]) return;
+    const ls = states[key] || {};
+    const started = !!(ls.active || String(c.trip_status || '').toLowerCase() === 'active');
+    let lrArr = [];
+    try { lrArr = JSON.parse(c.lr_list || '[]'); } catch (e) {}
+    map[key] = { challan_no: chNo, truck_no: c.truck_no || '', total: Array.isArray(lrArr) ? lrArr.length : 0, delivered: 0, started: started };
   });
   return Object.keys(map).map(k => map[k]);
 }
