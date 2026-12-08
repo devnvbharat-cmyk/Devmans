@@ -1,6 +1,6 @@
-// DEVMANS SOFT — GitHub Pages Cloud Bridge Config (Auto-Updated)
+// DEVMANS SOFT — Fresh Cloud Bridge Config
 window.DEVMANAS_MOBILE_CONFIG = {
-  bridge_url: "https://script.google.com/macros/s/AKfycbw8VVDxOFNm4SsuMwQtyb48jBGDLytzDz9hwObeR1uS5Zx447mJ4KAdU4lYg77lqnnNfg/exec",
-  folder_id: "1N3nwf_tjXGLsqMPwf3Ttn0yViC95TQRo",
+  bridge_url: "https://script.google.com/macros/s/AKfycbwYYQvjSaTeD9w2oDI68Ox3jTS6yqND-gLB27teGEDjMEvYGediCy8tolbuRBg3R5Gh/exec",
+  folder_id: "1xr6dIsycFMxKB5BaSgHVPSVnx5scXqKE",
   updated_at: "2026-12-08"
 };

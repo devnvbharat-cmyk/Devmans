@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEVMANS SOFT — Smart Transport ERP &amp; Mobile Apps</title>
+<meta name="description" content="DEVMANS SOFT Transport ERP — Complete Windows Desktop Transport Software with Client Mobile App, Driver POD App &amp; Consignor Bilty Portal.">
+<style>
+  :root {
+    --navy: #071124;
+    --navy-2: #0f1f3d;
+    --blue: #1e3a8a;
+    --gold: #d4af37;
+    --gold-light: #f5d77f;
+    --green: #16a34a;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --card: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: linear-gradient(155deg, var(--navy) 0%, var(--navy-2) 55%, #162b54 100%);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7, 17, 36, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    padding: 14px 20px;
+  }
+  .nav-inner {
+    max-width: 1120px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .dm-logo {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: var(--navy); font-weight: 900; font-size: 19px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+    flex-shrink: 0;
+  }
+  .brand-name { font-size: 19px; font-weight: 900; letter-spacing: 0.6px; }
+  .brand-sub { font-size: 11px; color: var(--gold-light); font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: var(--navy); font-weight: 900; font-size: 13px;
+    padding: 9px 16px; border-radius: 999px; white-space: nowrap;
+  }
+
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* Hero */
+  .hero {
+    padding: 52px 0 36px 0;
+    text-align: center;
+  }
+  .pill {
+    display: inline-block;
+    background: rgba(212, 175, 55, 0.16);
+    border: 1.5px solid rgba(212, 175, 55, 0.6);
+    color: var(--gold-light);
+    font-size: 12px; font-weight: 800; letter-spacing: 1px;
+    padding: 6px 16px; border-radius: 999px;
+    text-transform: uppercase; margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(30px, 5vw, 52px);
+    font-weight: 900; line-height: 1.15; margin-bottom: 14px;
+  }
+  .hero h1 span { color: var(--gold-light); }
+  .hero p {
+    max-width: 720px; margin: 0 auto 26px auto;
+    font-size: 17px; color: var(--muted);
+  }
+  .hero-btns {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 12px;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: var(--navy); font-weight: 900; font-size: 15px;
+    padding: 13px 26px; border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
+  }
+  .btn-wa {
+    background: var(--green); color: #ffffff; font-weight: 800; font-size: 15px;
+    padding: 13px 26px; border-radius: 12px;
+  }
+  .btn-outline {
+    background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.28);
+    color: #ffffff; font-weight: 800; font-size: 15px;
+    padding: 13px 24px; border-radius: 12px;
+  }
+
+  /* Section Titles */
+  .sec { padding: 34px 0; }
+  .sec-title {
+    text-align: center; font-size: clamp(22px, 3.4vw, 32px);
+    font-weight: 900; margin-bottom: 8px;
+  }
+  .sec-title span { color: var(--gold-light); }
+  .sec-sub {
+    text-align: center; color: var(--muted); font-size: 15px;
+    max-width: 660px; margin: 0 auto 26px auto;
+  }
+
+  /* Mobile Apps Launcher Grid */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .app-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-top: 4px solid var(--gold);
+    border-radius: 18px;
+    padding: 24px 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .app-card:hover { transform: translateY(-4px); border-color: var(--gold-light); }
+  .app-badge {
+    display: inline-block; background: rgba(212, 175, 55, 0.18);
+    color: var(--gold-light); font-size: 11px; font-weight: 900;
+    padding: 4px 10px; border-radius: 999px; letter-spacing: 0.7px;
+    text-transform: uppercase; margin-bottom: 12px; width: fit-content;
+  }
+  .app-card h3 { font-size: 21px; font-weight: 900; margin-bottom: 8px; }
+  .app-card p { font-size: 14.5px; color: var(--muted); margin-bottom: 18px; }
+  .app-open {
+    display: block; text-align: center;
+    background: var(--blue); color: #ffffff;
+    font-weight: 800; font-size: 14.5px;
+    padding: 12px 16px; border-radius: 10px;
+    border: 1px solid rgba(147, 197, 253, 0.35);
+  }
+  .app-open:hover { background: #2563eb; }
+
+  /* Desktop Features */
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+  }
+  .feat-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .feat-card h4 { font-size: 16px; font-weight: 800; color: var(--gold-light); margin-bottom: 4px; }
+  .feat-card p { font-size: 13.5px; color: var(--muted); }
+
+  /* Pricing */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+  .plan {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 26px 24px;
+    display: flex; flex-direction: column;
+  }
+  .plan.pro {
+    background: linear-gradient(160deg, rgba(212,175,55,0.18) 0%, rgba(30,58,138,0.42) 100%);
+    border: 2.5px solid var(--gold);
+  }
+  .plan-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .plan-name { font-size: 20px; font-weight: 900; }
+  .plan-tag {
+    background: var(--gold); color: var(--navy);
+    font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 999px;
+  }
+  .price { font-size: 40px; font-weight: 900; color: var(--gold-light); line-height: 1.1; }
+  .renewal {
+    display: inline-block; width: fit-content;
+    margin: 8px 0 16px 0;
+    background: rgba(22, 163, 74, 0.25); border: 1px solid #4ade80; color: #bbf7d0;
+    font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 8px;
+  }
+  .plan ul { list-style: none; margin-bottom: 22px; flex: 1; }
+  .plan li {
+    font-size: 14.5px; color: #e2e8f0; margin-bottom: 9px;
+    padding-left: 20px; position: relative;
+  }
+  .plan li::before { content: "✓"; position: absolute; left: 0; color: #4ade80; font-weight: 900; }
+
+  /* Contact Banner */
+  .cta-box {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    color: var(--navy);
+    border-radius: 22px;
+    padding: 32px 26px;
+    text-align: center;
+    margin: 24px 0 36px 0;
+    box-shadow: 0 16px 42px rgba(212, 175, 55, 0.28);
+  }
+  .cta-box h2 { font-size: clamp(22px, 3.6vw, 32px); font-weight: 900; margin-bottom: 8px; }
+  .cta-box p { font-size: 16px; font-weight: 600; color: #1e293b; margin-bottom: 18px; }
+  .cta-phone { font-size: clamp(28px, 5vw, 40px); font-weight: 900; letter-spacing: 2px; margin-bottom: 16px; }
+  .cta-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+  .btn-dark {
+    background: var(--navy); color: #ffffff; font-weight: 900; font-size: 15px;
+    padding: 12px 24px; border-radius: 12px;
+  }
+
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.12);
+    padding: 22px 20px 30px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .admin-link {
+    display: inline-block; margin-top: 10px;
+    color: rgba(203, 213, 225, 0.65); font-size: 12px;
+    border: 1px solid rgba(255,255,255,0.16); padding: 4px 12px; border-radius: 999px;
+  }
+  .admin-link:hover { color: var(--gold-light); border-color: var(--gold); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="dm-logo">DM</div>
+      <div>
+        <div class="brand-name">DEVMANS SOFT</div>
+        <div class="brand-sub">Smart Business Solutions • MSME Registered</div>
+      </div>
+    </div>
+    <a class="nav-cta" href="tel:+918543965501">Call: 8543965501</a>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="pill">Complete Desktop + 3 Cloud Mobile Apps</div>
+    <h1>Smart <span>Transport ERP</span> Software for Indian Roadways</h1>
+    <p>Manage Bilty/GR, Vehicle Challans, Monthly TBB Billing, Direct Vehicle Supply, and Instant POD Photo Uploads — synced in real time between your Office PC and Mobile Apps.</p>
+    <div class="hero-btns">
+      <a class="btn-gold" href="#apps">Open Mobile Apps</a>
+      <a class="btn-wa" href="https://wa.me/918543965501?text=Hi%2C%20I%20want%20a%20Free%20Live%20Demo%20of%20DEVMANS%20SOFT%20Transport%20ERP." target="_blank" rel="noopener">WhatsApp for Free Demo</a>
+      <a class="btn-outline" href="#pricing">View Pricing</a>
+    </div>
+  </section>
+
+  <!-- 3 Mobile Apps Launcher -->
+  <section class="sec" id="apps">
+    <h2 class="sec-title">Launch <span>Mobile Apps</span></h2>
+    <p class="sec-sub">Open directly in Chrome and tap <b>Add to Home screen</b> to install like a native Android or iPhone app.</p>
+    <div class="grid-3">
+      <div class="app-card">
+        <div>
+          <div class="app-badge">App 1 • Owner &amp; Staff</div>
+          <h3>Client Mobile App</h3>
+          <p>Create <b>+ New Bilty</b> from anywhere with auto party rates &amp; unique GR serials. View/Print Bilty, Challan, Monthly Bills &amp; POD with instant Cloud Sync.</p>
+        </div>
+        <a class="app-open" href="client.html">Open Client App &rarr;</a>
+      </div>
+
+      <div class="app-card">
+        <div>
+          <div class="app-badge">App 2 • Fleet Drivers</div>
+          <h3>Driver POD App</h3>
+          <p>Start &amp; Complete trips, view assigned Bilties, and upload signed <b>POD photos</b> directly from mobile on unloading for instant office updates.</p>
+        </div>
+        <a class="app-open" href="driver.html">Open Driver App &rarr;</a>
+      </div>
+
+      <div class="app-card">
+        <div>
+          <div class="app-badge">App 3 • Party Portal</div>
+          <h3>Bilty App (Consignor)</h3>
+          <p>Clients log in with their secure password 24x7 to view, download &amp; print full boxed <b>Consignor Copy</b> and <b>POD photos</b> without follow-up calls.</p>
+        </div>
+        <a class="app-open" href="bilty.html">Open Bilty Portal &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Desktop Transport ERP Features -->
+  <section class="sec" id="features">
+    <h2 class="sec-title">Core <span>Desktop Transport ERP</span> (Windows 7 / 10 / 11)</h2>
+    <p class="sec-sub">Fast, reliable desktop software built for Indian roadways, booking offices, and fleet operators.</p>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <h4>Fast GR / Bilty Booking</h4>
+        <p>Auto next-serial numbering, custom godown series, saved party rates, and instant boxed PDF/Print copies.</p>
+      </div>
+      <div class="feat-card">
+        <h4>Smart Vehicle Challan</h4>
+        <p>Truck number auto-fetch for driver/owner details plus automatic Insurance, Fitness, Permit &amp; PUC expiry alerts.</p>
+      </div>
+      <div class="feat-card">
+        <h4>1-Click Monthly TBB Billing</h4>
+        <p>Date-range TBB bill generation, bulk bill printing, payment ledger tracking, and automatic bill register sync.</p>
+      </div>
+      <div class="feat-card">
+        <h4>Direct Vehicle Supply</h4>
+        <p>Dedicated full-load and broker supply module tracking supplier hire, party billing, advances, and net trip profit.</p>
+      </div>
+      <div class="feat-card">
+        <h4>Trip KM &amp; POD Management</h4>
+        <p>View driver-uploaded POD photos, print POD slips, track total KM run per Challan, and resume trips anytime.</p>
+      </div>
+      <div class="feat-card">
+        <h4>LAN + USB + Cloud Backup</h4>
+        <p>Multi-user LAN support, Portable USB Edition option, and automated encrypted Google Drive cloud sync.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="sec" id="pricing">
+    <h2 class="sec-title">Simple &amp; <span>Transparent Pricing</span></h2>
+    <p class="sec-sub">Choose the plan that fits your transport business. No hidden charges.</p>
+    <div class="pricing-grid">
+      <div class="plan">
+        <div class="plan-top">
+          <div class="plan-name">BASIC PLAN</div>
+          <div class="plan-tag" style="background:#cbd5e1;color:#0f172a;">DESKTOP ERP</div>
+        </div>
+        <div class="price">&#8377;9,999</div>
+        <div class="renewal">Renewal: &#8377;5,000 / Year</div>
+        <ul>
+          <li>Complete Windows Desktop Transport ERP</li>
+          <li>GR / Bilty Booking, Challan &amp; Party Rate Master</li>
+          <li>Monthly TBB Billing &amp; Direct Vehicle Supply</li>
+          <li>Vehicle Document Expiry Alerts</li>
+          <li>LAN Multi-User &amp; Local / Cloud Backup</li>
+        </ul>
+        <a class="btn-outline" style="text-align:center;" href="https://wa.me/918543965501?text=Hi%2C%20I%20am%20interested%20in%20DEVMANS%20SOFT%20Transport%20ERP%20Basic%20Plan%20(9999)." target="_blank" rel="noopener">Book Basic Demo</a>
+      </div>
+
+      <div class="plan pro">
+        <div class="plan-top">
+          <div class="plan-name">PRO PLAN</div>
+          <div class="plan-tag">MOST POPULAR</div>
+        </div>
+        <div class="price">&#8377;19,999</div>
+        <div class="renewal">Renewal: &#8377;5,000 / Year</div>
+        <ul>
+          <li><b>All Basic Desktop Transport ERP Features</b></li>
+          <li><b>Client Mobile App</b> (Owner/Staff Bilty &amp; Print)</li>
+          <li><b>Driver POD App</b> (Instant Photo Upload &amp; Trip KM)</li>
+          <li><b>Bilty App</b> (24x7 Consignor Copy &amp; POD Portal)</li>
+          <li>Real-Time Cloud Sync + Priority Support</li>
+        </ul>
+        <a class="btn-gold" style="text-align:center;" href="https://wa.me/918543965501?text=Hi%2C%20I%20am%20interested%20in%20DEVMANS%20SOFT%20Transport%20ERP%20Pro%20Plan%20(19999)." target="_blank" rel="noopener">Book Pro Demo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-box">
+    <h2>Ready to Make Your Transport Business Smart?</h2>
+    <p>Book your Free Live Demo today — fast installation &amp; dedicated onboarding support.</p>
+    <div class="cta-phone">8543965501</div>
+    <div class="cta-actions">
+      <a class="btn-dark" href="tel:+918543965501">Call Now</a>
+      <a class="btn-wa" href="https://wa.me/918543965501?text=Hi%2C%20please%20schedule%20a%20Free%20Live%20Demo%20of%20DEVMANS%20SOFT%20Transport%20ERP." target="_blank" rel="noopener">Chat on WhatsApp</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div><b>DEVMANS SOFT</b> — Smart Business Solutions • Developed by Devendra K Singh</div>
+  <div style="margin-top:4px;">Call / WhatsApp: <b>+91 8543965501</b></div>
+  <div><a class="admin-link" href="admin_mobile.html">Developer Admin Portal</a></div>
+</footer>
+
+</body>
+</html>
