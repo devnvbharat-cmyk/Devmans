@@ -101,7 +101,7 @@
   </div>
 </div>
 <script>
-const APP_CFG = {"folder_id": "1N3nwf_tjXGLsqMPwf3Ttn0yViC95TQRo", "bridge_url": "https://script.google.com/macros/s/AKfycbyAjZmcqHaP5hqDb50Eb_RS-ya2aO3Zvzxkj6s7ECO23Y5Eq8SdSL89YXCCltn6eqCzYg/exec"};
+const APP_CFG = {"folder_id": "1xr6dIsycFMxKB5BaSgHVPSVnx5scXqKE", "bridge_url": "https://script.google.com/macros/s/AKfycbwYYQvjSaTeD9w2oDI68Ox3jTS6yqND-gLB27teGEDjMEvYGediCy8tolbuRBg3R5Gh/exec"};
 
 const _DM_LS_KEY = 'dm_cloud_cfg_' + (APP_CFG.client_id || 'ADMIN') + '_' + (APP_CFG.role_mode || 'APP');
 function _extractFolderIdJs(raw) {
@@ -116,8 +116,10 @@ function _extractFolderIdJs(raw) {
 function _loadSavedCloudCfg() {
   try {
     const saved = JSON.parse(localStorage.getItem(_DM_LS_KEY) || '{}');
-    if (saved && saved.bridge_url) APP_CFG.bridge_url = String(saved.bridge_url).trim();
-    if (saved && saved.folder_id) APP_CFG.folder_id = _extractFolderIdJs(saved.folder_id);
+    if (saved && saved.cfg_ver === '2026-12-08-fresh') {
+      if (saved.bridge_url) APP_CFG.bridge_url = String(saved.bridge_url).trim();
+      if (saved.folder_id) APP_CFG.folder_id = _extractFolderIdJs(saved.folder_id);
+    }
   } catch (e) {}
   const bEl = document.getElementById('inpBridgeUrl');
   const fEl = document.getElementById('inpFolderId');
