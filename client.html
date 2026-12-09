@@ -30,6 +30,15 @@
   .hidden { display: none; }
 button:active,.btn:active{transform:scale(0.96);opacity:0.84;transition:transform 0.08s ease,opacity 0.08s ease;}#dmWaitOverlay{position:fixed;inset:0;z-index:20000;background:rgba(15,23,42,0.58);display:flex;align-items:center;justify-content:center;padding:20px;}#dmWaitOverlay.hidden{display:none !important;}.dm-wait-box{background:#ffffff;color:#0f172a;border-radius:14px;padding:20px 26px;min-width:220px;max-width:320px;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,0.32);border:2px solid #d4af37;}.dm-spinner{width:38px;height:38px;border:4px solid #e2e8f0;border-top-color:#1e3a8a;border-radius:50%;margin:0 auto 12px auto;animation:dmSpin 0.75s linear infinite;}@keyframes dmSpin{to{transform:rotate(360deg);}}.dm-wait-text{font-size:13.5px;font-weight:700;color:#0f172a;line-height:1.4;}
 </style>
+
+<link rel="manifest" href="./manifest_client.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DM Client">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon_client-192.png">
+<link rel="apple-touch-icon" href="./icon_client-192.png">
 </head>
 <body>
 <div class="hdr" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -235,7 +244,7 @@ function _dmSha256Hex(ascii) {
     }
   }
   ascii += '';
-  while (ascii.length % 64 - 56) ascii += ' ';
+  while (ascii.length % 64 - 56) ascii += '\x00';
   for (i = 0; i < ascii.length; i++) {
     j = ascii.charCodeAt(i);
     words[i >> 2] |= j << ((3 - i) % 4) * 8;
@@ -1977,5 +1986,6 @@ async function submitMobileNewBilty(printAfter) {
   }
 }
 </script>
+<script src="./pwa_install.js"></script>
 </body>
 </html>
