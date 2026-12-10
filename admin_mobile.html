@@ -706,11 +706,11 @@ function renderBillsList() {
       '</div>' +
       '<div style="color:#475569;font-size:12px;margin-top:3px;">' + escHtml(b.date) + ' | ' + escHtml(b.software) + ' | Total: <b>&#8377;' + (b.grand_total || 0) + '</b> | Due: <b>&#8377;' + (b.balance_due || 0) + '</b></div>' +
       '<div>' +
-        '<button class="btn btn-sm btn-gold" onclick="printClientBill('' + escHtml(b.id) + '')">&#128424; Print / PDF</button>' +
-        '<button class="btn btn-sm btn-green" onclick="shareBillWhatsApp('' + escHtml(b.id) + '')">&#128172; WhatsApp</button>' +
-        (b.pay_status !== 'PAID' ? '<button class="btn btn-sm btn-blue" onclick="markBillPaid('' + escHtml(b.id) + '')">&#10004; Mark Paid</button>' : '') +
-        '<button class="btn btn-sm" onclick="editClientBill('' + escHtml(b.id) + '')">Edit</button>' +
-        '<button class="btn btn-sm btn-red" onclick="deleteClientBill('' + escHtml(b.id) + '')">Del</button>' +
+        '<button class="btn btn-sm btn-gold" onclick="printClientBill(\'' + escHtml(b.id) + '\')">&#128424; Print / PDF</button>' +
+        '<button class="btn btn-sm btn-green" onclick="shareBillWhatsApp(\'' + escHtml(b.id) + '\')">&#128172; WhatsApp</button>' +
+        (b.pay_status !== 'PAID' ? '<button class="btn btn-sm btn-blue" onclick="markBillPaid(\'' + escHtml(b.id) + '\')">&#10004; Mark Paid</button>' : '') +
+        '<button class="btn btn-sm" onclick="editClientBill(\'' + escHtml(b.id) + '\')">Edit</button>' +
+        '<button class="btn btn-sm btn-red" onclick="deleteClientBill(\'' + escHtml(b.id) + '\')">Del</button>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -780,8 +780,7 @@ function shareBillWhatsApp(id) {
     b.valid_till ? ('Validity Till: ' + b.valid_till) : '',
     b.upi_note ? ('UPI / Payment: ' + b.upi_note) : '',
     b.dev_mobile ? ('Support Mob: ' + b.dev_mobile) : ''
-  ].filter(Boolean).join('
-');
+  ].filter(Boolean).join('\n');
   let mob = String(b.client_mobile || '').replace(/\D/g, '');
   if (mob.length === 10) mob = '91' + mob;
   const url = (mob ? ('https://wa.me/' + mob + '?text=') : 'https://wa.me/?text=') + encodeURIComponent(lines);
