@@ -19,7 +19,9 @@
   .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; margin-right: 5px; margin-top: 5px; border-radius: 6px; }
   .btn-red { background: #b91c1c; color: #fff; border: none; }
   .btn-green { background: #15803d; color: #fff; border: none; }
-  input, select { width: 100%; padding: 9px 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 13.5px; margin-bottom: 9px; }
+  .btn-blue { background: #1d4ed8; color: #fff; border: none; }
+  input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 13.5px; margin-bottom: 9px; font-family: inherit; }
+  label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 3px; }
   .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
   .kpi { background: #0b1f3f; color: #fff; border-radius: 10px; padding: 10px; border: 1.5px solid #d4af37; }
   .kpi b { font-size: 18px; display: block; color: #fde047; }
@@ -29,22 +31,20 @@
   .badge { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #e0f2fe; color: #0369a1; }
   .badge-ok { background: #dcfce7; color: #166534; }
   .badge-bad { background: #fee2e2; color: #991b1b; }
+  .badge-warn { background: #fef3c7; color: #92400e; }
+  .tab-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab-btn { flex: 1; padding: 10px 8px; border-radius: 10px; border: 1.5px solid #d4af37; background: #0b1f3f; color: #cbd5e1; font-weight: 700; font-size: 13px; cursor: pointer; text-align: center; }
+  .tab-btn.active { background: linear-gradient(135deg, #fef08a, #d4af37); color: #071326; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bill-item-row { display: grid; grid-template-columns: 2fr 0.7fr 1.1fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .bill-item-row input { margin-bottom: 0; padding: 7px 8px; font-size: 12.5px; }
   .hidden { display: none; }
 </style>
-
-<link rel="manifest" href="./manifest_admin.json">
-<meta name="theme-color" content="#0f172a">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="DM Admin">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon_admin-192.png">
-<link rel="apple-touch-icon" href="./icon_admin-192.png">
 </head>
 <body>
 <div class="hdr">
   <h2>DEVMANAS SOFT — Admin Mobile App</h2>
-  <small>Master Developer Cloud Control • Multi-Client Manager</small>
+  <small>Master Developer Cloud Control • Client Manager &amp; Billing</small>
 </div>
 <div class="wrap">
   <div id="loginBox" class="card">
@@ -64,55 +64,176 @@
     </div>
   </div>
   <div id="appBox" class="hidden">
-    <div id="kpiArea" class="kpi-grid"></div>
-    <div class="card">
-      <input id="searchBox" placeholder="Search Client ID, Company, HWID..." oninput="renderClients()">
-      <select id="swFilter" onchange="renderClients()">
-        <option value="ALL">All Software (6 Verticals)</option>
-        <option value="TRANSPORT">Transport ERP</option>
-        <option value="BILLING">GST Billing &amp; Stock</option>
-        <option value="SCHOOL">School &amp; Exam ERP</option>
-        <option value="CFA">C&amp;F Agency ERP</option>
-        <option value="MEDICAL">Medical Store ERP</option>
-        <option value="ACCOUNTING">Accounting &amp; GST ERP</option>
-      </select>
-      <button class="btn btn-sm btn-gold" onclick="doAdminLogin()">&#8635; Refresh Clients</button>
+    <div class="tab-bar">
+      <button id="tabBtnClients" class="tab-btn active" onclick="switchAdminTab('clients')">&#128101; Clients</button>
+      <button id="tabBtnBills" class="tab-btn" onclick="switchAdminTab('bills')">&#129534; Client Bills</button>
     </div>
-    <div id="manageCard" class="card hidden">
-      <h3 style="margin-top:0;">Manage Client: <span id="mcTitle"></span></h3>
-      <input type="hidden" id="mcCid">
-      <label>Company Name</label><input id="mcCo">
-      <label>License Expiry (YYYY-MM-DD)</label><input id="mcExp" type="date">
-      <div style="margin-bottom:8px;">
-        <button class="btn btn-sm" onclick="addMcDays(30)">+30d</button>
-        <button class="btn btn-sm" onclick="addMcDays(180)">+180d</button>
-        <button class="btn btn-sm btn-green" onclick="addMcDays(365)">+1 Yr</button>
+    <div id="tabClients">
+      <div id="kpiArea" class="kpi-grid"></div>
+      <div class="card">
+        <input id="searchBox" placeholder="Search Client ID, Company, HWID..." oninput="renderClients()">
+        <select id="swFilter" onchange="renderClients()">
+          <option value="ALL">All Software (6 Verticals)</option>
+          <option value="TRANSPORT">Transport ERP</option>
+          <option value="BILLING">GST Billing &amp; Stock</option>
+          <option value="SCHOOL">School &amp; Exam ERP</option>
+          <option value="CFA">C&amp;F Agency ERP</option>
+          <option value="MEDICAL">Medical Store ERP</option>
+          <option value="ACCOUNTING">Accounting &amp; GST ERP</option>
+        </select>
+        <button class="btn btn-sm btn-gold" onclick="doAdminLogin()">&#8635; Refresh Clients</button>
       </div>
-      <label>Access Status</label>
-      <select id="mcBlk"><option value="0">ACTIVE (Allowed)</option><option value="1">BLOCKED BY DEV</option></select>
-      <label>License Mode</label>
-      <select id="mcMode"><option value="MULTI_USER_GDRIVE">Multi-User (Any PC)</option><option value="SINGLE_PC">Single-PC Lock</option></select>
-      <label>Client Mobile Password (blank = unchanged)</label><input id="mcMobPwd" placeholder="New Client Mobile Password">
-      <label>Driver POD Password (blank = unchanged)</label><input id="mcDrvPwd" placeholder="New Driver POD Password">
-      <button class="btn btn-gold" onclick="saveRemoteClient()">Save &amp; Push to Google Drive</button>
-      <button class="btn btn-sm" style="margin-top:8px;" onclick="genClientKey()">Generate Offline License Key</button>
-      <button class="btn btn-sm btn-red" style="margin-top:8px;" onclick="document.getElementById('manageCard').classList.add('hidden')">Close</button>
-      <div id="mcKeyOut" style="margin-top:8px;font-family:monospace;font-size:12px;color:#800000;word-break:break-all;"></div>
-    </div>
-    <div id="dataCard" class="card hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <b id="dataTitle">Live Snapshot</b>
-        <button class="btn btn-sm btn-red" style="margin:0;" onclick="document.getElementById('dataCard').classList.add('hidden')">Close</button>
+      <div id="manageCard" class="card hidden">
+        <h3 style="margin-top:0;">Manage Client: <span id="mcTitle"></span></h3>
+        <input type="hidden" id="mcCid">
+        <label>Company Name</label><input id="mcCo">
+        <label>License Expiry (YYYY-MM-DD)</label><input id="mcExp" type="date">
+        <div style="margin-bottom:8px;">
+          <button class="btn btn-sm" onclick="addMcDays(30)">+30d</button>
+          <button class="btn btn-sm" onclick="addMcDays(180)">+180d</button>
+          <button class="btn btn-sm btn-green" onclick="addMcDays(365)">+1 Yr</button>
+        </div>
+        <label>Access Status</label>
+        <select id="mcBlk"><option value="0">ACTIVE (Allowed)</option><option value="1">BLOCKED BY DEV</option></select>
+        <label>License Mode</label>
+        <select id="mcMode"><option value="MULTI_USER_GDRIVE">Multi-User (Any PC)</option><option value="SINGLE_PC">Single-PC Lock</option></select>
+        <label>Client Mobile Password (blank = unchanged)</label><input id="mcMobPwd" placeholder="New Client Mobile Password">
+        <label>Driver POD Password (blank = unchanged)</label><input id="mcDrvPwd" placeholder="New Driver POD Password">
+        <button class="btn btn-gold" onclick="saveRemoteClient()">Save &amp; Push to Google Drive</button>
+        <button class="btn btn-sm" style="margin-top:8px;" onclick="genClientKey()">Generate Offline License Key</button>
+        <button class="btn btn-sm btn-red" style="margin-top:8px;" onclick="document.getElementById('manageCard').classList.add('hidden')">Close</button>
+        <div id="mcKeyOut" style="margin-top:8px;font-family:monospace;font-size:12px;color:#800000;word-break:break-all;"></div>
       </div>
-      <div id="dataBody" style="max-height:360px;overflow-y:auto;font-size:12px;"></div>
+      <div id="dataCard" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <b id="dataTitle">Live Snapshot</b>
+          <button class="btn btn-sm btn-red" style="margin:0;" onclick="document.getElementById('dataCard').classList.add('hidden')">Close</button>
+        </div>
+        <div id="dataBody" style="max-height:360px;overflow-y:auto;font-size:12px;"></div>
+      </div>
+      <div id="clientsList" class="card"></div>
     </div>
-    <div id="clientsList" class="card"></div>
+
+    <div id="tabBills" class="hidden">
+      <div id="billKpiArea" class="kpi-grid"></div>
+      <div class="card" id="billFormCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;color:#0f172a;">Create / Edit Client Bill</h3>
+          <button type="button" class="btn btn-sm" style="margin:0;background:#475569;color:#fff;" onclick="resetBillForm()">+ New Bill</button>
+        </div>
+        <input type="hidden" id="billEditId">
+        <label>Select Existing Client (or enter manually below)</label>
+        <select id="billClientSelect" onchange="onSelectBillClient()"></select>
+        <div class="grid-2">
+          <div><label>Invoice No</label><input id="billInvNo" placeholder="INV-2026-001"></div>
+          <div><label>Invoice Date</label><input id="billDate" type="date"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Client / Company Name *</label><input id="billClientName" placeholder="Client Company Name"></div>
+          <div><label>Client ID</label><input id="billClientId" placeholder="COMP_001"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Client Mobile / WhatsApp</label><input id="billClientMobile" placeholder="10-digit Mobile"></div>
+          <div><label>Software Product</label>
+            <select id="billSoftware">
+              <option value="Transport ERP V6.4">Transport ERP V6.4</option>
+              <option value="GST Billing & Stock ERP">GST Billing &amp; Stock ERP</option>
+              <option value="School & Exam ERP">School &amp; Exam ERP</option>
+              <option value="C&F Agency ERP">C&amp;F Agency ERP</option>
+              <option value="Medical Store ERP">Medical Store ERP</option>
+              <option value="Accounting & GST ERP">Accounting &amp; GST ERP</option>
+              <option value="Custom Software / Service">Custom Software / Service</option>
+            </select>
+          </div>
+        </div>
+        <label>Client Address / GSTIN (Optional)</label>
+        <input id="billClientAddr" placeholder="City, State / GSTIN">
+
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:9px;margin-bottom:9px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <b style="font-size:12px;color:#0f172a;">Bill Items / Charges</b>
+            <button type="button" class="btn btn-sm btn-green" style="margin:0;padding:4px 8px;font-size:11px;" onclick="addBillItemRow('', 1, 0)">+ Add Item</button>
+          </div>
+          <div style="margin-bottom:6px;">
+            <button type="button" class="btn btn-sm" style="font-size:10.5px;padding:4px 7px;" onclick="addBillItemRow(document.getElementById('billSoftware').value + ' License', 1, 15000)">+ License</button>
+            <button type="button" class="btn btn-sm" style="font-size:10.5px;padding:4px 7px;" onclick="addBillItemRow('Setup & Training', 1, 2000)">+ Setup</button>
+            <button type="button" class="btn btn-sm" style="font-size:10.5px;padding:4px 7px;" onclick="addBillItemRow('Cloud Sync & Mobile App', 1, 3000)">+ Cloud/Mobile</button>
+            <button type="button" class="btn btn-sm" style="font-size:10.5px;padding:4px 7px;" onclick="addBillItemRow('Annual AMC / Renewal', 1, 5000)">+ AMC</button>
+          </div>
+          <div id="billItemsWrap"></div>
+        </div>
+
+        <div class="grid-2">
+          <div><label>Discount (&#8377;)</label><input id="billDiscount" type="number" value="0" min="0" oninput="recalcBillTotals()"></div>
+          <div><label>GST %</label>
+            <select id="billGstPct" onchange="recalcBillTotals()">
+              <option value="0">0% (No GST)</option>
+              <option value="5">5% GST</option>
+              <option value="12">12% GST</option>
+              <option value="18">18% GST</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div><label>Payment Status</label>
+            <select id="billPayStatus" onchange="onBillStatusChange()">
+              <option value="PAID">PAID (Full Received)</option>
+              <option value="PARTIAL">PARTIAL (Advance)</option>
+              <option value="UNPAID">UNPAID (Credit / Due)</option>
+            </select>
+          </div>
+          <div><label>Paid Amount (&#8377;)</label><input id="billPaidAmt" type="number" value="0" min="0" oninput="recalcBillTotals()"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Payment Mode</label>
+            <select id="billPayMode">
+              <option value="UPI">UPI / PhonePe / GPay</option>
+              <option value="Cash">Cash</option>
+              <option value="Bank Transfer">Bank Transfer / NEFT</option>
+              <option value="Cheque">Cheque</option>
+            </select>
+          </div>
+          <div><label>License Validity / Due Date</label><input id="billValidTill" type="date"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Seller Mobile (Devmanas Soft)</label><input id="billDevMobile" placeholder="Your Mobile No"></div>
+          <div><label>UPI ID / Bank Note (Optional)</label><input id="billUpiNote" placeholder="e.g. devmanas@upi"></div>
+        </div>
+        <label>Remarks / Terms</label>
+        <input id="billNotes" placeholder="Thank you for choosing DEVMANAS SOFT!">
+
+        <div id="billSummaryBox" style="background:#0b1f3f;color:#fff;border-radius:8px;padding:10px;margin-bottom:10px;font-size:13px;">
+          <div>Subtotal: &#8377;<b id="sumSub">0</b> | GST: &#8377;<b id="sumGst">0</b> | Disc: &#8377;<b id="sumDisc">0</b></div>
+          <div style="font-size:15px;color:#fde047;margin-top:4px;">Grand Total: &#8377;<b id="sumGrand">0</b> &nbsp;|&nbsp; Balance Due: &#8377;<b id="sumBal">0</b></div>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-gold" onclick="saveClientBill(false)">&#128190; Save Bill</button>
+          <button type="button" class="btn btn-green" onclick="saveClientBill(true)">&#128424; Save &amp; Print</button>
+        </div>
+        <div id="billStatusMsg" style="font-size:12px;font-weight:700;color:#15803d;margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <input id="billSearchBox" placeholder="Search Invoice, Client..." oninput="renderBillsList()">
+          <select id="billFilterStatus" onchange="renderBillsList()">
+            <option value="ALL">All Bills</option>
+            <option value="PAID">PAID Only</option>
+            <option value="PARTIAL">PARTIAL Only</option>
+            <option value="UNPAID">UNPAID Only</option>
+          </select>
+        </div>
+        <div id="billsListWrap"></div>
+      </div>
+    </div>
   </div>
 </div>
 <script>
-const APP_CFG = {"folder_id": "1xr6dIsycFMxKB5BaSgHVPSVnx5scXqKE", "bridge_url": "https://script.google.com/macros/s/AKfycbwYYQvjSaTeD9w2oDI68Ox3jTS6yqND-gLB27teGEDjMEvYGediCy8tolbuRBg3R5Gh/exec"};
+const APP_CFG = {"folder_id": "", "bridge_url": "", "developer_mobile": ""};
 
 const _DM_LS_KEY = 'dm_cloud_cfg_' + (APP_CFG.client_id || 'ADMIN') + '_' + (APP_CFG.role_mode || 'APP');
+const _DM_BILLS_LS_KEY = 'dm_admin_client_bills_v1';
+const _DM_BILL_META_LS_KEY = 'dm_admin_bill_seller_meta_v1';
 function _extractFolderIdJs(raw) {
   const s = String(raw || '').trim();
   if (!s) return '';
@@ -125,10 +246,8 @@ function _extractFolderIdJs(raw) {
 function _loadSavedCloudCfg() {
   try {
     const saved = JSON.parse(localStorage.getItem(_DM_LS_KEY) || '{}');
-    if (saved && saved.cfg_ver === '2026-12-08-fresh') {
-      if (saved.bridge_url) APP_CFG.bridge_url = String(saved.bridge_url).trim();
-      if (saved.folder_id) APP_CFG.folder_id = _extractFolderIdJs(saved.folder_id);
-    }
+    if (saved && saved.bridge_url) APP_CFG.bridge_url = String(saved.bridge_url).trim();
+    if (saved && saved.folder_id) APP_CFG.folder_id = _extractFolderIdJs(saved.folder_id);
   } catch (e) {}
   const bEl = document.getElementById('inpBridgeUrl');
   const fEl = document.getElementById('inpFolderId');
@@ -166,7 +285,7 @@ function saveCloudCfg() {
 }
 
 _loadSavedCloudCfg();
-let ADMIN_PWD = '', CLIENTS = [];
+let ADMIN_PWD = '', CLIENTS = [], BILLS = [];
 
 function escHtml(v) {
   return String(v === undefined || v === null ? '' : v)
@@ -184,6 +303,27 @@ async function callBridge(payload) {
   return await res.json();
 }
 
+function switchAdminTab(tab) {
+  const tc = document.getElementById('tabClients');
+  const tb = document.getElementById('tabBills');
+  const bc = document.getElementById('tabBtnClients');
+  const bb = document.getElementById('tabBtnBills');
+  if (tab === 'bills') {
+    if (tc) tc.classList.add('hidden');
+    if (tb) tb.classList.remove('hidden');
+    if (bc) bc.classList.remove('active');
+    if (bb) bb.classList.add('active');
+    populateBillClientSelect();
+    renderBillKPIs();
+    renderBillsList();
+  } else {
+    if (tb) tb.classList.add('hidden');
+    if (tc) tc.classList.remove('hidden');
+    if (bb) bb.classList.remove('active');
+    if (bc) bc.classList.add('active');
+  }
+}
+
 async function doAdminLogin() {
   const msg = document.getElementById('loginMsg');
   const pwdEl = document.getElementById('inpPwd');
@@ -198,6 +338,7 @@ async function doAdminLogin() {
     document.getElementById('appBox').classList.remove('hidden');
     renderKPIs();
     renderClients();
+    await loadBillsStore();
   } catch (e) {
     msg.textContent = 'Error: ' + e.message;
   }
@@ -229,7 +370,8 @@ function renderClients() {
       '<div><b>' + escHtml(c.company_name || c.client_id) + '</b> (' + escHtml(c.client_id) + ') ' + stBadge + '</div>' +
       '<div style="color:#475569;font-size:12px;margin-top:2px;">' + escHtml(c.software_type || 'TRANSPORT') + ' | Exp: ' + escHtml(c.license_expiry_date || '-') + ' | HWID: ' + escHtml(c.bound_hwid || 'MULTI') + '</div>' +
       '<div><button class="btn btn-sm" onclick="openManage(' + idx + ')">Manage / License</button>' +
-      '<button class="btn btn-sm btn-gold" onclick="viewClientData(' + idx + ')">View Data</button></div>' +
+      '<button class="btn btn-sm btn-gold" onclick="viewClientData(' + idx + ')">View Data</button>' +
+      '<button class="btn btn-sm btn-green" onclick="openBillForClient(' + idx + ')">&#129534; Bill</button></div>' +
       '</div>';
   }).join('');
 }
@@ -306,7 +448,391 @@ function viewClientData(idx) {
   dc.classList.remove('hidden');
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
 }
+
+// =========================================================================
+// CLIENT BILLING & INVOICE SYSTEM (DEVMANAS SOFT)
+// =========================================================================
+function _swLabelFromType(t) {
+  const u = String(t || 'TRANSPORT').toUpperCase();
+  if (u === 'BILLING') return 'GST Billing & Stock ERP';
+  if (u === 'SCHOOL') return 'School & Exam ERP';
+  if (u === 'CFA') return 'C&F Agency ERP';
+  if (u === 'MEDICAL') return 'Medical Store ERP';
+  if (u === 'ACCOUNTING') return 'Accounting & GST ERP';
+  return 'Transport ERP V6.4';
+}
+
+function _nextInvoiceNo() {
+  const yr = new Date().getFullYear();
+  let maxN = 0;
+  (BILLS || []).forEach(b => {
+    const m = String(b.invoice_no || '').match(/(\d+)$/);
+    if (m) {
+      const n = parseInt(m[1], 10);
+      if (n > maxN) maxN = n;
+    }
+  });
+  return 'INV-' + yr + '-' + String(maxN + 1).padStart(3, '0');
+}
+
+async function loadBillsStore() {
+  let localArr = [];
+  try { localArr = JSON.parse(localStorage.getItem(_DM_BILLS_LS_KEY) || '[]'); } catch (e) { localArr = []; }
+  if (!Array.isArray(localArr)) localArr = [];
+  BILLS = localArr;
+  try {
+    const res = await callBridge({ action: 'admin_list_invoices' });
+    if (res && res.status === 'ok' && Array.isArray(res.invoices)) {
+      const byId = {};
+      localArr.forEach(x => { if (x && x.id) byId[x.id] = x; });
+      res.invoices.forEach(x => { if (x && x.id) byId[x.id] = x; });
+      BILLS = Object.values(byId).sort((a, b) => String(b.created_at || b.date || '').localeCompare(String(a.created_at || a.date || '')));
+      try { localStorage.setItem(_DM_BILLS_LS_KEY, JSON.stringify(BILLS)); } catch (e2) {}
+    }
+  } catch (e) {}
+  populateBillClientSelect();
+  resetBillForm();
+  renderBillKPIs();
+  renderBillsList();
+}
+
+async function _persistBillsStore() {
+  try { localStorage.setItem(_DM_BILLS_LS_KEY, JSON.stringify(BILLS)); } catch (e) {}
+  try {
+    const meta = {
+      dev_mobile: (document.getElementById('billDevMobile') || {}).value || APP_CFG.developer_mobile || '',
+      upi_note: (document.getElementById('billUpiNote') || {}).value || ''
+    };
+    localStorage.setItem(_DM_BILL_META_LS_KEY, JSON.stringify(meta));
+  } catch (e) {}
+  try {
+    await callBridge({ action: 'admin_save_invoices', invoices: BILLS });
+  } catch (e) {}
+}
+
+function populateBillClientSelect() {
+  const sel = document.getElementById('billClientSelect');
+  if (!sel) return;
+  const opts = ['<option value="">-- Manual / New Client --</option>'];
+  (CLIENTS || []).forEach((c, idx) => {
+    opts.push('<option value="' + idx + '">' + escHtml((c.company_name || c.client_id) + ' (' + c.client_id + ')') + '</option>');
+  });
+  sel.innerHTML = opts.join('');
+}
+
+function onSelectBillClient() {
+  const sel = document.getElementById('billClientSelect');
+  if (!sel || sel.value === '') return;
+  const c = CLIENTS[parseInt(sel.value, 10)];
+  if (!c) return;
+  document.getElementById('billClientName').value = c.company_name || '';
+  document.getElementById('billClientId').value = c.client_id || '';
+  document.getElementById('billSoftware').value = _swLabelFromType(c.software_type);
+  if (c.license_expiry_date) document.getElementById('billValidTill').value = c.license_expiry_date;
+  const rows = document.querySelectorAll('#billItemsWrap .bill-item-row');
+  if (rows.length === 1) {
+    const descInp = rows[0].querySelector('.bi-desc');
+    if (descInp && (!descInp.value || descInp.value.indexOf('License') !== -1)) {
+      descInp.value = _swLabelFromType(c.software_type) + ' License';
+    }
+  }
+}
+
+function openBillForClient(idx) {
+  switchAdminTab('bills');
+  resetBillForm();
+  const sel = document.getElementById('billClientSelect');
+  if (sel) {
+    sel.value = String(idx);
+    onSelectBillClient();
+  }
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+}
+
+function addBillItemRow(desc, qty, rate) {
+  const wrap = document.getElementById('billItemsWrap');
+  if (!wrap) return;
+  const row = document.createElement('div');
+  row.className = 'bill-item-row';
+  row.innerHTML =
+    '<input class="bi-desc" placeholder="Item / Software Description" value="' + escHtml(desc || '') + '">' +
+    '<input class="bi-qty" type="number" min="1" value="' + (qty || 1) + '" oninput="recalcBillTotals()">' +
+    '<input class="bi-rate" type="number" min="0" value="' + (rate || 0) + '" placeholder="Rate" oninput="recalcBillTotals()">' +
+    '<button type="button" class="btn btn-sm btn-red" style="margin:0;padding:6px 8px;" onclick="this.parentElement.remove();recalcBillTotals();">X</button>';
+  wrap.appendChild(row);
+  recalcBillTotals();
+}
+
+function _readBillItems() {
+  const out = [];
+  document.querySelectorAll('#billItemsWrap .bill-item-row').forEach(r => {
+    const d = (r.querySelector('.bi-desc') || {}).value || '';
+    const q = parseFloat((r.querySelector('.bi-qty') || {}).value || '1') || 1;
+    const rt = parseFloat((r.querySelector('.bi-rate') || {}).value || '0') || 0;
+    if (d.trim() || rt > 0) {
+      out.push({ desc: d.trim() || 'Software License', qty: q, rate: rt, amount: Math.round(q * rt * 100) / 100 });
+    }
+  });
+  return out;
+}
+
+function recalcBillTotals() {
+  const items = _readBillItems();
+  const sub = items.reduce((s, x) => s + x.amount, 0);
+  const disc = Math.max(0, parseFloat((document.getElementById('billDiscount') || {}).value || '0') || 0);
+  const gstPct = Math.max(0, parseFloat((document.getElementById('billGstPct') || {}).value || '0') || 0);
+  const taxable = Math.max(0, sub - disc);
+  const gstAmt = Math.round((taxable * gstPct / 100) * 100) / 100;
+  const grand = Math.round((taxable + gstAmt) * 100) / 100;
+  const stEl = document.getElementById('billPayStatus');
+  const paidEl = document.getElementById('billPaidAmt');
+  if (stEl && stEl.value === 'PAID' && paidEl) {
+    paidEl.value = grand;
+  } else if (stEl && stEl.value === 'UNPAID' && paidEl) {
+    paidEl.value = 0;
+  }
+  const paid = Math.max(0, parseFloat((paidEl || {}).value || '0') || 0);
+  const bal = Math.max(0, Math.round((grand - paid) * 100) / 100);
+  document.getElementById('sumSub').textContent = sub.toFixed(0);
+  document.getElementById('sumDisc').textContent = disc.toFixed(0);
+  document.getElementById('sumGst').textContent = gstAmt.toFixed(0);
+  document.getElementById('sumGrand').textContent = grand.toFixed(0);
+  document.getElementById('sumBal').textContent = bal.toFixed(0);
+  return { items, sub, disc, gstPct, gstAmt, grand, paid, bal };
+}
+
+function onBillStatusChange() {
+  recalcBillTotals();
+}
+
+function resetBillForm() {
+  let meta = {};
+  try { meta = JSON.parse(localStorage.getItem(_DM_BILL_META_LS_KEY) || '{}'); } catch (e) {}
+  document.getElementById('billEditId').value = '';
+  if (document.getElementById('billClientSelect')) document.getElementById('billClientSelect').value = '';
+  document.getElementById('billInvNo').value = _nextInvoiceNo();
+  document.getElementById('billDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('billClientName').value = '';
+  document.getElementById('billClientId').value = '';
+  document.getElementById('billClientMobile').value = '';
+  document.getElementById('billClientAddr').value = '';
+  document.getElementById('billSoftware').value = 'Transport ERP V6.4';
+  document.getElementById('billDiscount').value = '0';
+  document.getElementById('billGstPct').value = '0';
+  document.getElementById('billPayStatus').value = 'PAID';
+  document.getElementById('billPaidAmt').value = '0';
+  document.getElementById('billPayMode').value = 'UPI';
+  const nxtYr = new Date(); nxtYr.setFullYear(nxtYr.getFullYear() + 1);
+  document.getElementById('billValidTill').value = nxtYr.toISOString().slice(0, 10);
+  document.getElementById('billDevMobile').value = meta.dev_mobile || APP_CFG.developer_mobile || '';
+  document.getElementById('billUpiNote').value = meta.upi_note || '';
+  document.getElementById('billNotes').value = 'Thank you for choosing DEVMANAS SOFT!';
+  document.getElementById('billStatusMsg').textContent = '';
+  document.getElementById('billItemsWrap').innerHTML = '';
+  addBillItemRow('Transport ERP V6.4 Software License', 1, 15000);
+}
+
+async function saveClientBill(andPrint) {
+  const cname = document.getElementById('billClientName').value.trim();
+  if (!cname) { alert('Please enter Client / Company Name!'); return; }
+  const calc = recalcBillTotals();
+  if (!calc.items.length) { alert('Please add at least one bill item!'); return; }
+  const editId = document.getElementById('billEditId').value.trim();
+  const billObj = {
+    id: editId || ('BILL_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
+    invoice_no: document.getElementById('billInvNo').value.trim() || _nextInvoiceNo(),
+    date: document.getElementById('billDate').value || new Date().toISOString().slice(0, 10),
+    client_id: document.getElementById('billClientId').value.trim(),
+    client_name: cname,
+    client_mobile: document.getElementById('billClientMobile').value.trim(),
+    client_addr: document.getElementById('billClientAddr').value.trim(),
+    software: document.getElementById('billSoftware').value,
+    items: calc.items,
+    subtotal: calc.sub,
+    discount: calc.disc,
+    gst_pct: calc.gstPct,
+    gst_amount: calc.gstAmt,
+    grand_total: calc.grand,
+    pay_status: document.getElementById('billPayStatus').value,
+    paid_amount: calc.paid,
+    balance_due: calc.bal,
+    pay_mode: document.getElementById('billPayMode').value,
+    valid_till: document.getElementById('billValidTill').value,
+    dev_mobile: document.getElementById('billDevMobile').value.trim(),
+    upi_note: document.getElementById('billUpiNote').value.trim(),
+    notes: document.getElementById('billNotes').value.trim(),
+    created_at: new Date().toISOString()
+  };
+  const exIdx = BILLS.findIndex(x => x.id === billObj.id);
+  if (exIdx >= 0) BILLS[exIdx] = billObj;
+  else BILLS.unshift(billObj);
+  await _persistBillsStore();
+  renderBillKPIs();
+  renderBillsList();
+  document.getElementById('billStatusMsg').textContent = '✓ Bill ' + billObj.invoice_no + ' saved!';
+  if (andPrint) printClientBill(billObj.id);
+}
+
+function renderBillKPIs() {
+  const totAmt = BILLS.reduce((s, b) => s + (parseFloat(b.grand_total) || 0), 0);
+  const totPaid = BILLS.reduce((s, b) => s + (parseFloat(b.paid_amount) || 0), 0);
+  const totDue = BILLS.reduce((s, b) => s + (parseFloat(b.balance_due) || 0), 0);
+  const el = document.getElementById('billKpiArea');
+  if (!el) return;
+  el.innerHTML =
+    '<div class="kpi"><b>&#8377;' + totAmt.toFixed(0) + '</b><span>Total Billed (' + BILLS.length + ' Bills)</span></div>' +
+    '<div class="kpi"><b>&#8377;' + totPaid.toFixed(0) + ' / &#8377;' + totDue.toFixed(0) + '</b><span>Collected / Due</span></div>';
+}
+
+function renderBillsList() {
+  const q = ((document.getElementById('billSearchBox') || {}).value || '').toLowerCase();
+  const st = (document.getElementById('billFilterStatus') || {}).value || 'ALL';
+  const list = (BILLS || []).filter(b => {
+    if (st !== 'ALL' && b.pay_status !== st) return false;
+    return !q || JSON.stringify(b).toLowerCase().includes(q);
+  });
+  const wrap = document.getElementById('billsListWrap');
+  if (!wrap) return;
+  if (!list.length) {
+    wrap.innerHTML = '<div style="text-align:center;color:#64748b;padding:12px;">No client bills saved yet.</div>';
+    return;
+  }
+  wrap.innerHTML = list.map(b => {
+    const bCls = b.pay_status === 'PAID' ? 'badge-ok' : (b.pay_status === 'PARTIAL' ? 'badge-warn' : 'badge-bad');
+    return '<div class="row-item">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<b>' + escHtml(b.invoice_no) + ' — ' + escHtml(b.client_name) + '</b>' +
+        '<span class="badge ' + bCls + '">' + escHtml(b.pay_status) + '</span>' +
+      '</div>' +
+      '<div style="color:#475569;font-size:12px;margin-top:3px;">' + escHtml(b.date) + ' | ' + escHtml(b.software) + ' | Total: <b>&#8377;' + (b.grand_total || 0) + '</b> | Due: <b>&#8377;' + (b.balance_due || 0) + '</b></div>' +
+      '<div>' +
+        '<button class="btn btn-sm btn-gold" onclick="printClientBill('' + escHtml(b.id) + '')">&#128424; Print / PDF</button>' +
+        '<button class="btn btn-sm btn-green" onclick="shareBillWhatsApp('' + escHtml(b.id) + '')">&#128172; WhatsApp</button>' +
+        (b.pay_status !== 'PAID' ? '<button class="btn btn-sm btn-blue" onclick="markBillPaid('' + escHtml(b.id) + '')">&#10004; Mark Paid</button>' : '') +
+        '<button class="btn btn-sm" onclick="editClientBill('' + escHtml(b.id) + '')">Edit</button>' +
+        '<button class="btn btn-sm btn-red" onclick="deleteClientBill('' + escHtml(b.id) + '')">Del</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function editClientBill(id) {
+  const b = BILLS.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('billEditId').value = b.id;
+  document.getElementById('billInvNo').value = b.invoice_no || '';
+  document.getElementById('billDate').value = b.date || '';
+  document.getElementById('billClientName').value = b.client_name || '';
+  document.getElementById('billClientId').value = b.client_id || '';
+  document.getElementById('billClientMobile').value = b.client_mobile || '';
+  document.getElementById('billClientAddr').value = b.client_addr || '';
+  document.getElementById('billSoftware').value = b.software || 'Transport ERP V6.4';
+  document.getElementById('billDiscount').value = b.discount || 0;
+  document.getElementById('billGstPct').value = String(b.gst_pct || 0);
+  document.getElementById('billPayStatus').value = b.pay_status || 'PAID';
+  document.getElementById('billPaidAmt').value = b.paid_amount || 0;
+  document.getElementById('billPayMode').value = b.pay_mode || 'UPI';
+  document.getElementById('billValidTill').value = b.valid_till || '';
+  document.getElementById('billDevMobile').value = b.dev_mobile || '';
+  document.getElementById('billUpiNote').value = b.upi_note || '';
+  document.getElementById('billNotes').value = b.notes || '';
+  document.getElementById('billItemsWrap').innerHTML = '';
+  (b.items || []).forEach(it => addBillItemRow(it.desc, it.qty, it.rate));
+  recalcBillTotals();
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+}
+
+async function markBillPaid(id) {
+  const b = BILLS.find(x => x.id === id);
+  if (!b) return;
+  b.pay_status = 'PAID';
+  b.paid_amount = b.grand_total;
+  b.balance_due = 0;
+  await _persistBillsStore();
+  renderBillKPIs();
+  renderBillsList();
+}
+
+async function deleteClientBill(id) {
+  if (!confirm('Delete this client bill?')) return;
+  BILLS = BILLS.filter(x => x.id !== id);
+  await _persistBillsStore();
+  renderBillKPIs();
+  renderBillsList();
+}
+
+function shareBillWhatsApp(id) {
+  const b = BILLS.find(x => x.id === id);
+  if (!b) return;
+  const lines = [
+    '*DEVMANAS SOFT — SOFTWARE INVOICE*',
+    'Invoice No: *' + b.invoice_no + '* | Date: ' + b.date,
+    'Client: *' + b.client_name + '*' + (b.client_id ? ' (' + b.client_id + ')' : ''),
+    'Software: ' + b.software,
+    '------------------------',
+    ...(b.items || []).map(it => '• ' + it.desc + ' x' + it.qty + ' = Rs.' + it.amount),
+    '------------------------',
+    b.discount > 0 ? ('Discount: Rs.' + b.discount) : '',
+    b.gst_amount > 0 ? ('GST (' + b.gst_pct + '%): Rs.' + b.gst_amount) : '',
+    '*Grand Total: Rs.' + b.grand_total + '*',
+    'Paid: Rs.' + b.paid_amount + ' (' + b.pay_mode + ') | Status: *' + b.pay_status + '*',
+    b.balance_due > 0 ? ('*Balance Due: Rs.' + b.balance_due + '*') : '',
+    b.valid_till ? ('Validity Till: ' + b.valid_till) : '',
+    b.upi_note ? ('UPI / Payment: ' + b.upi_note) : '',
+    b.dev_mobile ? ('Support Mob: ' + b.dev_mobile) : ''
+  ].filter(Boolean).join('
+');
+  let mob = String(b.client_mobile || '').replace(/\D/g, '');
+  if (mob.length === 10) mob = '91' + mob;
+  const url = (mob ? ('https://wa.me/' + mob + '?text=') : 'https://wa.me/?text=') + encodeURIComponent(lines);
+  window.open(url, '_blank');
+}
+
+function printClientBill(id) {
+  const b = BILLS.find(x => x.id === id);
+  if (!b) return;
+  const rowsHtml = (b.items || []).map((it, i) =>
+    '<tr><td style="text-align:center;">' + (i + 1) + '</td><td>' + escHtml(it.desc) + '</td><td style="text-align:center;">' + it.qty + '</td><td style="text-align:right;">&#8377;' + it.rate + '</td><td style="text-align:right;font-weight:700;">&#8377;' + it.amount + '</td></tr>'
+  ).join('');
+  const devMobStr = b.dev_mobile ? (' | Mob: ' + escHtml(b.dev_mobile)) : '';
+  const invHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>&nbsp;</title>' +
+    '<style>@page{margin:10mm;}body{font-family:Arial,sans-serif;color:#0f172a;margin:0;padding:16px;}' +
+    '.box{max-width:760px;margin:0 auto;border:2px solid #0f172a;padding:18px;border-radius:8px;}' +
+    '.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:12px;}' +
+    'table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #94a3b8;padding:7px 9px;font-size:13px;}th{background:#0f172a;color:#fde047;}' +
+    '.tot-box{width:280px;margin-left:auto;font-size:13px;} .tot-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #cbd5e1;}' +
+    '.grand{font-size:16px;font-weight:800;color:#0f172a;border-top:2px solid #0f172a;border-bottom:2px solid #0f172a;padding:6px 0;margin-top:4px;}' +
+    '@media print{.no-print{display:none!important;}}</style></head><body>' +
+    '<div class="no-print" style="text-align:right;margin-bottom:10px;"><button onclick="window.print()" style="padding:8px 16px;background:#102a52;color:#fde047;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Print / Save PDF</button></div>' +
+    '<div class="box">' +
+      '<div class="top">' +
+        '<div><div style="font-size:20px;font-weight:800;color:#102a52;">DEVMANAS SOFT</div><div style="font-size:12px;color:#475569;">Enterprise Software Solutions' + devMobStr + '</div></div>' +
+        '<div style="text-align:right;"><div style="font-size:16px;font-weight:800;">INVOICE</div><div style="font-size:12px;">No: <b>' + escHtml(b.invoice_no) + '</b><br>Date: <b>' + escHtml(b.date) + '</b></div></div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;">' +
+        '<div><b>Bill To:</b><br>' + escHtml(b.client_name) + (b.client_id ? ' (' + escHtml(b.client_id) + ')' : '') +
+        (b.client_mobile ? '<br>Mob: ' + escHtml(b.client_mobile) : '') +
+        (b.client_addr ? '<br>' + escHtml(b.client_addr) : '') + '</div>' +
+        '<div style="text-align:right;"><b>Product:</b> ' + escHtml(b.software) +
+        (b.valid_till ? '<br><b>Validity:</b> ' + escHtml(b.valid_till) : '') +
+        '<br><b>Status:</b> ' + escHtml(b.pay_status) + ' (' + escHtml(b.pay_mode) + ')</div>' +
+      '</div>' +
+      '<table><thead><tr><th>#</th><th style="text-align:left;">Description</th><th>Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Amount</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+      '<div class="tot-box">' +
+        '<div class="tot-row"><span>Subtotal</span><span>&#8377;' + b.subtotal + '</span></div>' +
+        (b.discount > 0 ? '<div class="tot-row"><span>Discount</span><span>-&#8377;' + b.discount + '</span></div>' : '') +
+        (b.gst_amount > 0 ? '<div class="tot-row"><span>GST (' + b.gst_pct + '%)</span><span>&#8377;' + b.gst_amount + '</span></div>' : '') +
+        '<div class="tot-row grand"><span>Grand Total</span><span>&#8377;' + b.grand_total + '</span></div>' +
+        '<div class="tot-row"><span>Paid Amount</span><span>&#8377;' + b.paid_amount + '</span></div>' +
+        '<div class="tot-row"><span><b>Balance Due</b></span><span><b>&#8377;' + b.balance_due + '</b></span></div>' +
+      '</div>' +
+      (b.upi_note ? '<div style="margin-top:10px;font-size:12px;"><b>Payment / UPI:</b> ' + escHtml(b.upi_note) + '</div>' : '') +
+      (b.notes ? '<div style="margin-top:6px;font-size:12px;color:#475569;">' + escHtml(b.notes) + '</div>' : '') +
+      '<div style="margin-top:16px;padding-top:8px;border-top:1px dashed #94a3b8;text-align:center;font-size:11px;color:#475569;">Developed by Devmanas Soft' + devMobStr + '</div>' +
+    '</div></body></html>';
+  const w = window.open('', '_blank');
+  if (w) { w.document.open(); w.document.write(invHtml); w.document.close(); setTimeout(() => { try { w.print(); } catch (e) {} }, 350); }
+}
 </script>
-<script src="./pwa_install.js"></script>
 </body>
 </html>
